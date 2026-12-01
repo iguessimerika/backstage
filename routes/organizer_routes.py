@@ -33,8 +33,8 @@ def submit_organizer():
         if not company_name or not first_name or not last_name:
             return "Fehler: Bitte alle Pflichtfelder ausfüllen.", 400
 
-        # Festlegen der USER_ID (Aktuell als statischer Dummy, da in DB NOT NULL)
-        user_id = 1
+        # Festlegen der USER_ID, die aus der Session kommt
+        user_id = session.get("userid")
 
         connection = db.get_connection()
         cursor = None
