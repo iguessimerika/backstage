@@ -292,3 +292,52 @@ h3, legend { font-size: 21px; font-weight: 700; }
 .switch input:checked + .switch-track { background: var(--primary); }
 .switch input:checked + .switch-track::after { transform: translateX(16px); }
 .switch input:focus-visible + .switch-track { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* Entdecken – Künstler- und Veranstalterübersicht */
+.discover-container { width: min(var(--content-width), calc(100% - 48px)); margin: 56px auto; }
+.discover-heading { margin-bottom: 32px; }
+.discover-eyebrow { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.discover-heading p { color: var(--muted); font-size: 16px; margin-top: 10px; }
+.discover-navigation { display: flex; align-items: center; gap: 28px; }
+.discover-navigation a { color: var(--muted); text-decoration: none; }
+.discover-navigation a.active { color: var(--text); font-weight: 700; }
+.discover-search { margin-bottom: 24px; }
+.discover-search label, .discover-filter label { display: block; font-size: 12px; margin-bottom: 5px; }
+.discover-search-row { display: flex; gap: 12px; }
+.discover-search-row input, .discover-filter select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 11px; color: var(--text); background: var(--surface); border: 1px solid var(--text); border-radius: 4px; }
+.discover-search-row input { flex: 1; }
+.discover-search-row input::placeholder { color: var(--muted); }
+.discover-search-button { min-height: 44px; padding: 10px 19px; border: 1px solid transparent; border-radius: 4px; background: var(--primary); color: white; cursor: pointer; }
+.discover-search-button:hover { background: var(--primary-hover); }
+.discover-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 32px; }
+.discover-filter { min-width: 0; }
+.discover-result-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.discover-result-header h2 { font-size: 18px; }
+.discover-sort { max-width: 100%; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.discover-results { display: flex; flex-direction: column; gap: 12px; }
+.discover-profile-card { display: flex; align-items: center; gap: 20px; min-height: 104px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.discover-profile-card:hover { border-color: var(--muted); }
+.discover-profile-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius); }
+.discover-profile-icon svg { width: 30px; height: 30px; }
+.discover-profile-icon.artist-icon { background: #f1e4e9; color: #762c46; }
+.discover-profile-icon.organizer-icon { background: #e4e6e9; color: var(--primary); }
+.discover-profile-info { flex: 1; min-width: 0; }
+.discover-profile-type { font-size: 11px; font-weight: 700; color: var(--muted); }
+.discover-profile-info h3 { font-size: 18px; margin: 3px 0; overflow-wrap: anywhere; }
+.discover-profile-meta, .discover-profile-bio { font-size: 13px; color: var(--muted); }
+.discover-profile-bio { margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discover-profile-action { flex-shrink: 0; }
+.discover-profile-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 19px; border: 1px solid var(--text); border-radius: 4px; background: var(--surface); color: var(--text); text-decoration: none; white-space: nowrap; }
+.discover-profile-button:hover { background: var(--primary); color: white; }
+.discover-empty { padding: 32px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.discover-empty p { margin-top: 8px; color: var(--muted); }
+@media (max-width: 700px) {
+  .discover-container { width: calc(100% - 32px); margin: 32px auto; }
+  .discover-navigation { flex-wrap: wrap; gap: 12px; }
+  .discover-filters { grid-template-columns: minmax(0, 1fr); }
+  .discover-result-header { flex-wrap: wrap; }
+  .discover-profile-card { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .discover-profile-icon { width: 48px; height: 48px; }
+  .discover-profile-action { width: 100%; }
+  .discover-profile-button { display: flex; }
+}

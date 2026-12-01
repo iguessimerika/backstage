@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Backstage – Künstler und Veranstalter entdecken</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    {% with active_page = 'explore' %}
+        {% include '_header.html' %}
+    {% endwith %}
+
+    <main class="discover-container">
+
+        <!-- Überschrift -->
+        <section class="discover-heading">
+
+            <span class="discover-eyebrow">ENTDECKEN</span>
+
+            <h1>Künstler und Veranstalter</h1>
+
+            <p>
+                Suche nach Namen oder grenze die Ergebnisse
+                mit Filtern ein.
+            </p>
+
+        </section>
+
+
+        <!-- Suche und Filter -->
+        <form method="GET"
+              action="{{ url_for('explore.explore_artists_organizers') }}">
+
+            <!-- Suchleiste -->
+            <section class="discover-search">
+
+                <label for="search">Suche</label>
+
+                <div class="discover-search-row">
+
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        value="{{ request.args.get('search', '') }}"
+                        placeholder="Name, Künstler oder Veranstalter suchen ..."
+                    >
+
+                    <button type="submit"
+                            class="discover-search-button">
+                        Suchen
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- Filterbereich -->
+            <section class="discover-filters">
+
+                <!-- Profiltyp -->
+                <div class="discover-filter">
+
+                    <label for="profile-type">Profiltyp</label>
+
+                    <select id="profile-type"
+                            name="profile_type"
+                            onchange="this.form.submit()">
+
+                        <option value=""
+                            {% if not profile_type %}selected{% endif %}>
+                            Alle Profile
+                        </option>
+
+                        <option value="1"
+                            {% if profile_type == 1 %}selected{% endif %}>
+                            Künstler
+                        </option>
+
+                        <option value="2"
+                            {% if profile_type == 2 %}selected{% endif %}>
+                            Veranstalter
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Standort als Freitext -->
+                <div class="discover-filter">
+
+                    <label for="location">Standort</label>
+
+                    <input
+                        class="input"
+                        type="text"
+                        id="location"
+                        name="location"
+                        value="{{ request.args.get('location', '') }}"
+                        placeholder="z. B. Nürnberg"
+                    >
+
+                </div>
+
+
+                <!-- Genre: Platzhalter -->
+                <div class="discover-filter">
+
+                    <label for="genre">Genre</label>
+
+                    <select id="genre" name="genre">
+
+                        <option value="">Alle Genres</option>
+
+                    </select>
+
+                </div>
+
+            </section>
+
+        </form>
+
+
+        <!-- Ergebnisüberschrift -->
+        <section class="discover-result-header">
+
+            <h2>{{ profiles | length }} Ergebnisse</h2>
+
+            <!-- Sortierung: Platzhalter -->
+            <select class="discover-sort">
+
+                <option>Sortieren: Relevanz</option>
+                <option>Name aufsteigend</option>
+                <option>Name absteigend</option>
+
+            </select>
+
+        </section>
+
+
+        <!-- Dynamische Ergebnisliste -->
+        <section class="discover-results">
+
+            {% for profile in profiles %}
+
+                <article class="discover-profile-card">
+
+                    <!-- Profiltyp-Icon -->
+                    <div class="discover-profile-icon
+                        {% if profile.TYPE == 1 %}
+                            artist-icon
+                        {% else %}
+                            organizer-icon
+                        {% endif %}">
+
+                        {% if profile.TYPE == 1 %}
+
+                            <!-- Mikrofon für Künstler -->
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <rect x="9" y="2"
+                                      width="6" height="12" rx="3"/>
+
+                                <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+                                <path d="M12 19v3"/>
+                                <path d="M8 22h8"/>
+
+                            </svg>
+
+                        {% else %}
+
+                            <!-- Kalender für Veranstalter -->
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <rect x="3" y="5"
+                                      width="18" height="16" rx="2"/>
+
+                                <path d="M16 3v4M8 3v4M3 10h18"/>
+                                <path d="M8 14h2M14 14h2"/>
+                                <path d="M8 17h2M14 17h2"/>
+
+                            </svg>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Profildaten -->
+                    <div class="discover-profile-info">
+
+                        <!-- Profiltyp -->
+                        <span class="discover-profile-type">
+
+                            {% if profile.TYPE == 1 %}
+                                KÜNSTLER
+                            {% else %}
+                                VERANSTALTER
+                            {% endif %}
+
+                        </span>
+
+
+                        <!-- Profilname -->
+                        <h3>{{ profile.NAME }}</h3>
+
+
+                        <!-- Standort und Genre -->
+                        {% if profile.LOCATION or profile.GENRE_NAME %}
+
+                            <div class="discover-profile-meta">
+
+                                {% if profile.LOCATION %}
+                                    {{ profile.LOCATION }}
+                                {% endif %}
+
+                                {% if profile.LOCATION and profile.GENRE_NAME %}
+                                    ·
+                                {% endif %}
+
+                                {% if profile.GENRE_NAME %}
+                                    {{ profile.GENRE_NAME }}
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Beschreibung -->
+                        {% if profile.BIO %}
+
+                            <p class="discover-profile-bio">
+                                {{ profile.BIO | truncate(150) }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Profil aufrufen -->
+                    <div class="discover-profile-action">
+
+                        {% if profile.TYPE == 1 %}
+
+                            <a class="discover-profile-button"
+                               href="{{ url_for('artist.show_artist',
+                                                artist_id=profile.ID) }}">
+
+                                Profil ansehen
+
+                            </a>
+
+                        {% else %}
+
+                            {# @WIP: Veranstalter-Profilroute #}
+
+                            <a class="discover-profile-button" href="#">
+
+                                Profil ansehen
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <!-- Keine Ergebnisse -->
+                <div class="discover-empty">
+
+                    <h3>Keine Profile gefunden</h3>
+
+                    <p>
+                        Es sind derzeit keine passenden Profile vorhanden.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
