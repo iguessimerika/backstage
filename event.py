@@ -25,7 +25,7 @@ def save_event(form_data, organizer_id):
     event_end = form_data.get("event-end")
     
     event_date = form_data.get("event-date")
-    multi_day = bool(int(form_data.get("event-multi-day")))
+    multi_day = bool(int(form_data.get("event-multi-day") or "0"))
     event_end_date = form_data.get("event-end-date")
     
     begin_date = f"{event_date} {event_start}"
@@ -40,10 +40,12 @@ def save_event(form_data, organizer_id):
         "address_id": address_id
     }
     # Status doesn't have to be set by insert_event, it will be set to "planned" by default in the database
-    dbdata_event.create_event(event_data)
+    event_id = dbdata_event.create_event(event_data)
     
     # insert genres
+    print(f"Selected genres: {request.form.getlist('genres')}")
     genre_ids = [int(g) for g in request.form.getlist("genres")]
+    save_event_genres(event_id, genre_ids)
     
 
 def save_event_genres(event_id, genre_ids):

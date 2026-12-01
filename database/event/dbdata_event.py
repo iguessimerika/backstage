@@ -20,8 +20,8 @@ def create_event(data):
             data["description"],
             data["address_id"]
         )
-        event_id = cursor.lastrowid
         cursor.execute(sql_insert_query, insert_tuple)
+        event_id = cursor.lastrowid
         connection.commit()
         return event_id
 

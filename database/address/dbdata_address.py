@@ -18,8 +18,9 @@ def create_address(data):
             data["city"],
             data["country"]
         )
-        address_id = cursor.lastrowid
+        
         cursor.execute(sql_insert_query, insert_tuple)
+        address_id = cursor.lastrowid
         connection.commit()
         return address_id
 
