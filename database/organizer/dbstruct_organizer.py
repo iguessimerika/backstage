@@ -12,6 +12,7 @@ def create_organizers_table():
                 NAME VARCHAR(50) NOT NULL,
                 FIRSTNAME VARCHAR(50) NOT NULL,
                 LASTNAME VARCHAR(50) NOT NULL,
+                BIO VARCHAR(500),
                 PROFILPICTURE MEDIUMBLOB,
                 PRIMARY KEY (ORGANIZERID)
             )
