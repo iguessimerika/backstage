@@ -125,4 +125,3 @@ def get_organizer_by_userid(user_id):
         if cursor is not None:
             cursor.close()
         connection.close()
-        

@@ -1,5 +1,5 @@
 import io
-from flask import Blueprint, render_template, request, redirect, url_for, send_file
+from flask import Blueprint, render_template, request, redirect, url_for, send_file, session
 from database.organizer import dbdata_organizer
 
 # Blueprint-Initialisierung für alle Organizer-Routen
@@ -39,7 +39,7 @@ def submit_organizer():
         return "Fehler: Bitte alle Pflichtfelder ausfüllen.", 400
 
     # Aktuell als statischer Dummy (später z. B. aus session)
-    user_id = 1
+    user_id = session.get("userid")
 
     # In Datenbank speichern und auf die Profilansicht weiterleiten
     try:
