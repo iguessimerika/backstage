@@ -104,3 +104,25 @@ def get_organizer_image(organizer_id):
             cursor.close()
         if connection:
             connection.close()
+
+# ==============================================================================
+# 4. Organizer ID und Name des USERS werden übergeben
+#    
+# ==============================================================================
+def get_organizer_by_userid(user_id):
+    connection = db.get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT ORGANIZERID, NAME FROM ORGANIZER WHERE USER_ID = %s",
+            (user_id,),
+        )
+        return cursor.fetchone()  # dict or None if the user has no organizer profile
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+        
