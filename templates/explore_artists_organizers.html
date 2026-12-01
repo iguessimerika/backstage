@@ -275,10 +275,10 @@
 
                         {% else %}
 
-                            {# @WIP: Veranstalter-Profilroute #}
-
-                            <a class="discover-profile-button" href="#">
-
+                        
+                            <a class="discover-profile-button"
+                            href="{{ url_for('organizer.view_organizer',
+                                            organizer_id=profile.ID) }}">
                                 Profil ansehen
 
                             </a>
