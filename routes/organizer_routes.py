@@ -123,3 +123,21 @@ def get_image(organizer_id):
         return "Kein Bild gefunden", 404
     except Exception as e:
         return f"Fehler beim Laden des Bildes: {e!s}", 500
+
+
+# ==============================================================================
+# 5. ORGANIZER-DASHBOARD ANZEIGEN (GET /organizer_dashboard)
+#    Prüft die aktive Nutzer-Session, lädt die zugehörigen Organizer-Daten
+#    aus der DB und rendert die zentrale Dashboard-Übersicht
+# ==============================================================================
+@organizer_bp.route("/organizer_dashboard")
+def organizer_dashboard():
+    userid = session.get("userid")
+    if userid is None:
+        return redirect(url_for("index"))
+
+    organizer_data = organizer.get_organizer_by_userid(userid)
+    if organizer_data is None:
+        return redirect(url_for("profile_choice"))
+
+    return render_template("organizer_dashboard.html", organizer=organizer_data)
