@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backstage – Veranstaltung anlegen</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+
+<body>
+    {% with active_page = 'explore' %}{% include '_header.html' %}{% endwith %}
+
+    <main class="container">
+        <section class="card" id="event-create">
+            <div class="form-header">
+                <nav aria-label="Brotkrümelnavigation">
+                    <ol class="breadcrumb">
+                        {# @WIP: link to the event overview once the page exists #}
+                        <li><a href="#">Veranstaltungen</a></li>
+                        <li aria-current="page">Anlage</li>
+                    </ol>
+                </nav>
+                <h1>Veranstaltung anlegen</h1>
+                <p class="lead">Fülle das Formular aus, um eine neue Veranstaltung anzulegen. Pflichtfelder sind mit
+                    <span class="required">*</span> markiert.
+                </p>
+            </div>
+
+            <form action="{{ url_for('event.create_event') }}" method="post">
+
+                <div class="field">
+                    <label for="event-name">Name der Veranstaltung <span class="required">*</span></label>
+                    <input class="input" id="event-name" name="event-name" type="text" maxlength="100"
+                        placeholder="z. B. Sommerkonzert am Markt" required>
+                </div>
+
+                <div class="field">
+                    <label for="organizer">Veranstalter</label>
+                    {# Display only – on save, the route looks up the organizer itself via the session userid #}
+                    {# @WIP: route must pass organizer (organizer profile of the logged-in user) #}
+                    <input class="input" id="organizer" type="text"
+                        value="{{ organizer.NAME if organizer else 'Kein Veranstalterprofil gefunden' }}" disabled>
+                </div>
+
+                <div class="form-row date-row is-single-day" id="date-row">
+                    <div class="field">
+                        <label for="event-date">Datum <span class="required">*</span></label>
+                        <input class="input" id="event-date" name="event-date" type="date" required>
+                    </div>
+                    {# Only shown (and sent) when the event spans several days #}
+                    <div class="field" id="end-date-field" hidden>
+                        <label for="event-end-date">Enddatum <span class="required">*</span></label>
+                        <input class="input" id="event-end-date" name="event-end-date" type="date" disabled>
+                    </div>
+                </div>
+
+                <label class="switch">
+                    <input type="checkbox" id="event-multi-day" name="event-multi-day" value="1">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    Veranstaltung geht über mehrere Tage
+                </label>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="event-start">Beginn <span class="required">*</span></label>
+                        <input class="input" id="event-start" name="event-start" type="time" required>
+                    </div>
+                    <div class="field">
+                        <label for="event-end">Ende <span class="required">*</span></label>
+                        <input class="input" id="event-end" name="event-end" type="time" required
+                            aria-describedby="end-hint">
+                        <small id="end-hint" class="help-text" hidden></small>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="genre-search">Genres</label>
+                    <div class="tag-input" id="genre-picker">
+                        <span class="tag-list" id="genre-tags"></span>
+                        <input class="tag-search" id="genre-search" type="text" placeholder="Genre hinzufügen …"
+                            autocomplete="off" role="combobox" aria-expanded="false" aria-controls="genre-options"
+                            aria-autocomplete="list" aria-describedby="genre-hint">
+                        <ul class="suggest-list" id="genre-options" role="listbox" aria-label="Genres" hidden>
+                            {# Genres from table GENRE (get_genres returns GENREID and VALUE) – route must pass genres
+                            #}
+                            {% for genre in genres | sort(attribute='VALUE') %}
+                            <li class="suggest-option" id="genre-option-{{ genre.GENREID }}" role="option"
+                                data-value="{{ genre.GENREID }}">{{ genre.VALUE }}</li>
+                            {% endfor %}
+                            <li class="suggest-empty" id="genre-empty" hidden>Kein passendes Genre gefunden</li>
+                        </ul>
+                    </div>
+                    <small id="genre-hint" class="help-text">Tippe zum Suchen oder wähle aus der Liste. Mehrere Genres
+                        möglich.</small>
+                </div>
+
+                <div class="field">
+                    <label for="event-description">Beschreibung</label>
+                    <textarea class="textarea" id="event-description" name="event-description" maxlength="2000"
+                        placeholder="Details zur Veranstaltung, z. B. Programmablauf, Künstlerinfos, wichtige Hinweise für Besucher …"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="event-location">Standort</label>
+                    <div class="input-icon" id="address-picker">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                            <circle cx="12" cy="9.5" r="2.5" />
+                        </svg>
+                        <input class="input" id="event-location" type="text" maxlength="150" autocomplete="off"
+                            placeholder="z. B. Äußere Bayreuther Str. 8, 90491 Nürnberg" role="combobox"
+                            aria-expanded="false" aria-controls="address-options" aria-autocomplete="list"
+                            aria-describedby="address-hint">
+                        <ul class="suggest-list" id="address-options" role="listbox" aria-label="Adressvorschläge" hidden></ul>
+                    </div>
+                    {# Filled by the address picker in script.js – matches the columns of table ADDRESS #}
+                    <input type="hidden" id="address-street" name="address-street">
+                    <input type="hidden" id="address-building-no" name="address-building-no">
+                    <input type="hidden" id="address-zip" name="address-zip">
+                    <input type="hidden" id="address-city" name="address-city">
+                    <input type="hidden" id="address-country" name="address-country">
+                    <small id="address-hint" class="help-text">Tippe Straße und Hausnummer und wähle die Adresse aus der Liste.</small>
+                </div>
+
+                <div class="form-actions form-actions-end">
+                    {# @WIP: cancel should lead to the event overview once the page exists #}
+                    <a class="btn btn-secondary" href="{{ url_for('explore.explore') }}">Abbrechen</a>
+                    <button class="btn" type="submit">Speichern</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+</body>
+
+</html>
