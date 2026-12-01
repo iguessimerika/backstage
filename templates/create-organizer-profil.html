@@ -7,7 +7,7 @@
     <title>Veranstalter Profil erstellen</title>
     <!-- Einbindung der CSS-Datei -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <!-- Einbindung der scrpit.js Datei zum Anzeigen der Profilbilder im Create vorgang -->
+    <!-- Einbindung der script.js Datei zum Anzeigen der Profilbilder im Create vorgang -->
     <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </head>
 
@@ -41,12 +41,24 @@
                     </div>
                 </fieldset>
 
-                <!-- Organisations Name -->
+                <!-- Organisations Name & Bio -->
                 <fieldset class="form-section">
                     <legend>Organisation</legend>
                     <div class="field">
                         <label for="companyName">Organisationsname / Firmenname *</label>
                         <input type="text" id="companyName" name="companyName" placeholder="z. B. RDF Nürnberg" class="input" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="bio">Über uns / Bio</label>
+                        <textarea
+                            id="bio"
+                            name="bio"
+                            rows="4"
+                            maxlength="500"
+                            placeholder="Beschreibe eure Organisation, eure Veranstaltungen oder euer Konzept (max. 500 Zeichen)..."
+                            class="input"
+                        ></textarea>
                     </div>
                 </fieldset>
 
@@ -85,11 +97,12 @@
                             <input type="url" id="other-sc" name="other-sc" placeholder="Link hinzufügen" class="input">
                         </div>
                     </div>
+                </fieldset>
 
-                    <!-- Formular-Aktionen -->
-                    <menu class="form-actions" style="padding: 0;">
-                        <button type="submit" class="btn">Profil erstellen</button>
-                    </menu>
+                <!-- Formular-Aktionen -->
+                <menu class="form-actions" style="padding: 0;">
+                    <button type="submit" class="btn">Profil erstellen</button>
+                </menu>
 
             </form>
         </div>
@@ -125,4 +138,5 @@
         });
     </script>
 </body>
+
 </html>

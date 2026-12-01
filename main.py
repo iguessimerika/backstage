@@ -1,4 +1,4 @@
-import os, user, db, artist
+import os, user, db, artist, organizer
 from flask import Flask, redirect, render_template, request, url_for, session
 from routes.artist_routes import artist_bp
 from routes.organizer_routes import organizer_bp
@@ -30,10 +30,12 @@ def inject_nav():
         }
 
     if profile_type == "organizer":
-        return {
-            "nav_dashboard_url": "#",  # @WIP: organizer dashboard route
-            "nav_profile_url": url_for("organizer.view_organizer", organizer_id=artist_data.get("ARTISTID"))
-        }
+            organizer_data = organizer.get_organizer_by_userid(userid)
+            if organizer_data:
+                return {
+                    "nav_dashboard_url": "#",  # @WIP: organizer dashboard route
+                    "nav_profile_url": url_for("organizer.view_organizer", organizer_id=organizer_data.get("ORGANIZERID"))
+                }
 
     # No profile created yet
     return {}

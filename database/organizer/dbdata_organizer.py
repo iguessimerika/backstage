@@ -4,25 +4,26 @@ from database.links import dbdata_links
 
 # ==============================================================================
 # 1. ORGANIZER ANLEGEN (CREATE)
-#    Speichert Stammdaten, Profilbild und Links atomar in einer Transaktion
+#    Speichert Stammdaten, Bio, Profilbild und Links atomar in einer Transaktion
 # ==============================================================================
-def create_organizer(user_id, company_name, first_name, last_name, profile_picture_data, form_data):
+def create_organizer(user_id, company_name, first_name, last_name, bio, profile_picture_data, form_data):
     """Legt einen neuen Organizer inklusive Links in einer Transaktion an und gibt die neue ID zurück."""
     connection = db.get_connection()
     cursor = None
     try:
-        cursor = connection.cursor()
+        cursor = connection.cursor(buffered=True)
 
-        # Organizer-Datensatz einfügen
+        # Organizer-Datensatz einfügen (6 Spalten = 6 Platzhalter)
         sql_insert_query = """
-            INSERT INTO ORGANIZER (USER_ID, NAME, FIRSTNAME, LASTNAME, PROFILPICTURE)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO ORGANIZER (USER_ID, NAME, FIRSTNAME, LASTNAME, BIO, PROFILPICTURE)
+            VALUES (%s, %s, %s, %s, %s, %s)
         """
         insert_tuple = (
             user_id,
             company_name,
             first_name,
             last_name,
+            bio,
             profile_picture_data,
         )
         cursor.execute(sql_insert_query, insert_tuple)
@@ -35,9 +36,8 @@ def create_organizer(user_id, company_name, first_name, last_name, profile_pictu
         return organizer_id
 
     except Exception:
-        # Bei Fehler alle Änderungen zurückrollen
         connection.rollback()
-        raise  # Fehler an die Route weiterreichen
+        raise
     finally:
         if cursor:
             cursor.close()
@@ -54,7 +54,7 @@ def get_organizer_profile_data(organizer_id):
     connection = db.get_connection()
     cursor = None
     try:
-        cursor = connection.cursor(dictionary=True)
+        cursor = connection.cursor(dictionary=True, buffered=True)
 
         # 1. Organizer-Daten holen
         cursor.execute("SELECT * FROM ORGANIZER WHERE ORGANIZERID = %s", (organizer_id,))
@@ -93,7 +93,7 @@ def get_organizer_image(organizer_id):
     connection = db.get_connection()
     cursor = None
     try:
-        cursor = connection.cursor()
+        cursor = connection.cursor(buffered=True)
         cursor.execute("SELECT PROFILPICTURE FROM ORGANIZER WHERE ORGANIZERID = %s", (organizer_id,))
         row = cursor.fetchone()
 
@@ -105,16 +105,16 @@ def get_organizer_image(organizer_id):
         if connection:
             connection.close()
 
+
 # ==============================================================================
 # 4. Organizer ID und Name des USERS werden übergeben
-#    
 # ==============================================================================
 def get_organizer_by_userid(user_id):
     connection = db.get_connection()
     cursor = None
 
     try:
-        cursor = connection.cursor(dictionary=True)
+        cursor = connection.cursor(dictionary=True, buffered=True)
         cursor.execute(
             "SELECT ORGANIZERID, NAME FROM ORGANIZER WHERE USER_ID = %s",
             (user_id,),
@@ -124,4 +124,5 @@ def get_organizer_by_userid(user_id):
     finally:
         if cursor is not None:
             cursor.close()
-        connection.close()
+        if connection:
+            connection.close()

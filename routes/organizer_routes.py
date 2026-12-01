@@ -1,6 +1,6 @@
 import io
 from flask import Blueprint, render_template, request, redirect, url_for, send_file, session
-from database.organizer import dbdata_organizer
+import organizer
 
 # Blueprint-Initialisierung für alle Organizer-Routen
 organizer_bp = Blueprint("organizer", __name__)
@@ -26,6 +26,7 @@ def submit_organizer():
     company_name = request.form.get("companyName")
     first_name = request.form.get("firstName")
     last_name = request.form.get("lastName")
+    bio = request.form.get("bio")
     data = request.form.to_dict()
 
     # Profilbild als Binärdaten auslesen (falls hochgeladen)
@@ -38,16 +39,25 @@ def submit_organizer():
     if not company_name or not first_name or not last_name:
         return "Fehler: Bitte alle Pflichtfelder ausfüllen.", 400
 
-    # Aktuell als statischer Dummy (später z. B. aus session)
+    # Längen-Validierung passend zum Datenbankschema (BIO VARCHAR(500))
+    if bio and len(bio) > 500:
+        return "Fehler: Die Bio darf maximal 500 Zeichen lang sein.", 400
+
+    # Leere Eingaben als leeren String ('') passend zu NOT NULL DEFAULT '' speichern
+    bio = bio.strip() if bio else ""
+
     user_id = session.get("userid")
+    if not user_id:
+        return "Fehler: Nicht eingeloggt.", 401
 
     # In Datenbank speichern und auf die Profilansicht weiterleiten
     try:
-        organizer_id = dbdata_organizer.create_organizer(
+        organizer_id = organizer.create_organizer(
             user_id=user_id,
             company_name=company_name,
             first_name=first_name,
             last_name=last_name,
+            bio=bio,
             profile_picture_data=profile_picture_data,
             form_data=data,
         )
@@ -65,9 +75,9 @@ def submit_organizer():
 @organizer_bp.route("/organizer/<int:organizer_id>")
 def view_organizer(organizer_id):
     try:
-        organizer, user_data, links_db = dbdata_organizer.get_organizer_profile_data(organizer_id)
+        organizer_data, user_data, links_db = organizer.get_organizer_profile_data(organizer_id)
 
-        if not organizer:
+        if not organizer_data:
             return "Veranstalter nicht gefunden", 404
 
         # Link-Typen für die Anzeige im Frontend mappen
@@ -81,12 +91,12 @@ def view_organizer(organizer_id):
         ]
 
         # Bild-URL für das <img>-Tag generieren, falls ein Bild in der DB liegt
-        if organizer.get("PROFILPICTURE"):
-            organizer["profile_picture"] = url_for("organizer.get_image", organizer_id=organizer_id)
+        if organizer_data.get("PROFILPICTURE"):
+            organizer_data["profile_picture"] = url_for("organizer.get_image", organizer_id=organizer_id)
         else:
-            organizer["profile_picture"] = None
+            organizer_data["profile_picture"] = None
 
-        return render_template("show_organizer.html", organizer=organizer, user=user_data, links=links)
+        return render_template("show_organizer.html", organizer=organizer_data, user=user_data, links=links)
 
     except Exception as e:
         return f"Fehler beim Laden des Profils: {e!s}", 500
@@ -95,15 +105,20 @@ def view_organizer(organizer_id):
 # ==============================================================================
 # 4. PROFILBILD AUSLIEFERN (GET /organizer_image/<organizer_id>)
 #    Lädt die gespeicherten Bild-Binärdaten aus der DB und sendet sie
-#    als HTTP-Bildantwort (JPEG) an den Browser
+#    als HTTP-Bildantwort (PNG oder JPEG) an den Browser
 # ==============================================================================
 @organizer_bp.route("/organizer_image/<int:organizer_id>")
 def get_image(organizer_id):
     try:
-        image_data = dbdata_organizer.get_organizer_image(organizer_id)
+        image_data = organizer.get_organizer_image(organizer_id)
 
         if image_data:
-            return send_file(io.BytesIO(image_data), mimetype="image/jpeg")
+            mimetype = (
+                "image/png"
+                if image_data.startswith(b"\x89PNG\r\n\x1a\n")
+                else "image/jpeg"
+            )
+            return send_file(io.BytesIO(image_data), mimetype=mimetype)
 
         return "Kein Bild gefunden", 404
     except Exception as e:
