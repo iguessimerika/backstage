@@ -24,7 +24,14 @@
                 </div>
 
                 <div class="artist-summary">
-                    <div class="eyebrow">Künstlerprofil</div>
+                    <div class="artist-eyebrow-row">
+                        <div class="eyebrow">Künstlerprofil</div>
+
+                        {# Nur der Besitzer des Profils sieht den Bearbeiten-Button #}
+                        {% if session.get('userid') is not none and session.get('userid')|string == artist.USER_ID|string %}
+                            <a class="btn btn-small" href="{{ url_for('artist.edit_artist') }}">Profil bearbeiten</a>
+                        {% endif %}
+                    </div>
                     <h1 id="artist-name">{{ artist.ARTISTNAME }}</h1>
                     <p class="lead">
                         {{ artist.FIRSTNAME }} {{ artist.LASTNAME }}

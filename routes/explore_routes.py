@@ -18,27 +18,19 @@ def explore_artists_organizers():
     if profile_type not in (1, 2):
         profile_type = None
 
-    profiles = dbdata_explore.get_profiles(profile_type)
+    # Filterwerte aus dem Formular (GET-Parameter)
+    filters = {
+        "name": request.args.get("search", "").strip(),
+        "location": request.args.get("location", "").strip(),
+        "genres": [g for g in request.args.getlist("genre", type=int) if g],
+    }
+
+    profiles = dbdata_explore.get_profiles(profile_type, filters)
 
     return render_template(
         "explore_artists_organizers.html",
         profiles=profiles,
-        profile_type=profile_type
-    )
-    
-@explore_bp.route("/explore/events")
-def explore_events():
-    search = request.args.get("search")
-    location = request.args.get("location")
-    genre_id = request.args.get("genre_id", type=int)
-
-    events = dbdata_event.get_events(search=search, location=location, genre_id=genre_id)
-    locations = dbdata_address.get_locations()
-    genres = dbdata_genre.get_genres()
-    print(events)
-    return render_template(
-        "explore_events.html",
-        events=events,
-        locations=locations,
-        genres=genres
+        profile_type=profile_type,
+        filters=filters,
+        genres=dbdata_genre.get_genres()
     )

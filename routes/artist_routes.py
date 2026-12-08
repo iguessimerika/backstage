@@ -18,6 +18,41 @@ def create_artist():
     return render_template("create_artist.html", genres=dbdata_genre.get_genres())
 
 
+@artist_bp.route("/edit_artist", methods=["GET", "POST"])
+def edit_artist():
+    # Nur eingeloggte Nutzer
+    userid = session.get("userid")
+    if userid is None:
+        return redirect(url_for("index"))
+
+    # Nutzer kann nur das eigene Künstlerprofil bearbeiten
+    artist_data = artist.get_artist_by_userid(userid)
+    if artist_data is None:
+        return redirect(url_for("profile_choice"))
+
+    artist_id = artist_data["ARTISTID"]
+
+    if request.method == "POST":
+        artist.update_artist(
+            artist_id,
+            request.form.to_dict(),
+            request.files.get("artist-image"),
+        )
+        return redirect(url_for("artist.show_artist", artist_id=artist_id))
+
+    # Vorhandene Links nach Typ gruppieren, um das Formular vorzubefüllen
+    links = {}
+    for link in artist_data.get("links") or []:
+        links.setdefault(link["type"], []).append(link["url"])
+
+    return render_template(
+        "create_artist.html",
+        genres=dbdata_genre.get_genres(),
+        artist=artist_data,
+        links=links,
+    )
+
+
 @artist_bp.route("/artistpicture/<int:artist_id>")
 def artist_picture(artist_id):
     return artist.get_artist_picture(artist_id)
