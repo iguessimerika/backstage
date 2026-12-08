@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backstage – Veranstalter-Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  {% with active_page = 'dashboard' %}{% include '_header.html' %}{% endwith %}
+
+  <main class="container">
+    <!-- Kopfbereich & Schnellaktionen -->
+    <section aria-labelledby="dashboard-title">
+      <div class="eyebrow">Veranstalter-Dashboard</div>
+      <h1 id="dashboard-title">Willkommen zurück, {{ organizer.NAME }}</h1>
+      <p class="lead">Angemeldet als {{ organizer.FIRSTNAME }} {{ organizer.LASTNAME }} · Verwalte hier dein Profil, deine Events, Bewerbungen und Nachrichten.</p>
+
+      <div class="dashboard-actions">
+        <a href="{{ url_for('organizer.view_organizer', organizer_id=organizer.ORGANIZERID) }}" class="btn">
+          Mein Profil ansehen
+        </a>
+        <a href="{{ url_for('event.create_event') }}" class="btn btn-secondary">
+          + Neue Veranstaltung erstellen
+        </a>
+      </div>
+    </section>
+
+    <!-- Haupt-Grid für Veranstaltungen, Bewerbungen, Nachrichten und Profilstatus -->
+    <div class="profile-grid">
+
+      <!-- 1. Kachel: Veranstaltungen (Volle Breite oben) -->
+      <article class="card tile-wide" aria-labelledby="dashboard-events-title">
+        <div class="section-heading">
+          <h2 id="dashboard-events-title">Meine Veranstaltungen</h2>
+          <span class="badge">{{ events|length if events else 0 }} aktiv</span>
+        </div>
+
+        {% if events and events|length > 0 %}
+        <div class="artist-grid">
+          {% for event in events %}
+          <div class="info-block">
+            <div class="section-heading">
+              <h3>{{ event.TITLE }}</h3>
+              <span class="badge">{{ event.STATUS or 'Geplant' }}</span>
+            </div>
+            <p class="help-text">{{ event.DATE }} · {{ event.LOCATION }}</p>
+            <p style="margin-top: 12px;">
+              <a href="#" class="btn-link">Veranstaltung verwalten →</a>
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="placeholder-tile">
+          <span class="placeholder-icon" aria-hidden="true"></span>
+          <h2>Noch keine Veranstaltungen angelegt</h2>
+          <p class="help-text">Erstelle dein erstes Event, um Bewerbungen von Künstlern zu erhalten.</p>
+        </div>
+        {% endif %}
+      </article>
+
+      <!-- 2. Kachel: Bewerbungen -->
+      <article class="card" aria-labelledby="dashboard-applications-title">
+        <div class="section-heading">
+          <h2 id="dashboard-applications-title">Bewerbungen</h2>
+          <span class="badge">{{ applications|length if applications else 0 }} offen</span>
+        </div>
+
+        {% if applications and applications|length > 0 %}
+        <div class="field">
+          {% for app in applications %}
+          <div class="info-block">
+            <div class="section-heading">
+              <strong>{{ app.ARTISTNAME }}</strong>
+              <span class="badge">{{ app.STATUS }}</span>
+            </div>
+            <p class="help-text">Event: {{ app.EVENT_TITLE }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="#" class="btn-link">Alle Bewerbungen einsehen →</a>
+        {% else %}
+        <p class="help-text">Aktuell liegen keine offenen Künstler-Bewerbungen vor.</p>
+        {% endif %}
+      </article>
+
+      <!-- 3. Kachel: Nachrichten -->
+      <article class="card" aria-labelledby="dashboard-messages-title">
+        <div class="section-heading">
+          <h2 id="dashboard-messages-title">Nachrichten</h2>
+          <span class="badge">{{ unread_messages_count or 0 }} neu</span>
+        </div>
+
+        {% if messages and messages|length > 0 %}
+        <div class="field">
+          {% for msg in messages %}
+          <div class="info-block">
+            <div class="section-heading">
+              <strong>{{ msg.SENDER_NAME }}</strong>
+              <span class="help-text">{{ msg.SENT_AT }}</span>
+            </div>
+            <p class="help-text">{{ msg.PREVIEW }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="#" class="btn-link">Zum Posteingang →</a>
+        {% else %}
+        <p class="help-text">Keine neuen Nachrichten vorhanden.</p>
+        {% endif %}
+      </article>
+
+      <!-- 4. Kachel: Profil-Kurzübersicht (Volle Breite unten) -->
+      <article class="card tile-wide" aria-labelledby="dashboard-profile-title">
+        <div class="section-heading">
+          <h2 id="dashboard-profile-title">Veranstalterprofil</h2>
+          <a href="{{ url_for('organizer.view_organizer', organizer_id=organizer.ORGANIZERID) }}" class="btn-link">
+            Öffentliche Ansicht öffnen →
+          </a>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <p><strong>Organisation:</strong> {{ organizer.NAME }}</p>
+            <p><strong>Ansprechpartner:</strong> {{ organizer.FIRSTNAME }} {{ organizer.LASTNAME }}</p>
+          </div>
+          <div>
+            <p><strong>Bio-Status:</strong> {{ 'Hinterlegt' if organizer.BIO else 'Noch keine Bio ergänzt' }}</p>
+            <p><strong>Profilbild:</strong> {{ 'Vorhanden' if organizer.PROFILPICTURE else 'Kein Bild hinterlegt' }}</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+</body>
+
+</html>
