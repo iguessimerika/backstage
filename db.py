@@ -1,3 +1,4 @@
+import event
 import os, user, artist, mysql.connector, links, genre
 
 
@@ -44,6 +45,7 @@ def init_database():
     artist.init_artist_db()
     links.init_links_db()
     genre.init_genre_db()
+    event.init_event_dbs()
 
 
 if __name__ == "__main__":

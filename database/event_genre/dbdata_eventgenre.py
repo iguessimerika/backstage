@@ -17,7 +17,7 @@ def insert_eventgenre(event_id, genre_id):
         connection.close()
         
 
-def insert_multiple_eventgenres(event_id, genre_ids):
+def create_multiple_eventgenres(event_id, genre_ids):
     connection = db.get_connection()
     try:
         cursor = connection.cursor()
