@@ -67,6 +67,11 @@ def insert_links(cursor, data, relation_id, relation_type):
         )
 
 
+def delete_links(cursor, relation_id, relation_type):
+    cursor.execute(
+        "DELETE FROM LINKS WHERE RELATION_TYPE = %s AND RELATION_ID = %s",
+        (relation_type, relation_id),
+    )
 
 
 
@@ -97,6 +102,7 @@ def get_links_by_relationtype(relation_id, cursor, relation_type):
             continue
 
         result.append({
+            "type": row["TYPE"],
             "label": LINK_LABELS.get(row["TYPE"], "Weiterer Link"),
             "url": url,
             "domain": hostname.removeprefix("www."),
