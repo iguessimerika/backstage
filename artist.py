@@ -34,6 +34,10 @@ def create_artist(data, user_id, picture=None):
     return artist_id
 
 
+def update_artist(artist_id, data, picture=None):
+    dbdata_artist.update_artist(artist_id, data, picture)
+
+
 def get_artist_picture(artist_id):
     return dbdata_artist.artist_picture(artist_id)
 
