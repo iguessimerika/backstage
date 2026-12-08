@@ -3,7 +3,6 @@ from database.event import dbdata_event, dbstruct_event
 from database.address import dbdata_address, dbstruct_address
 from flask import request
 
-from keywords import event_status_reverse
 
 def init_event_dbs():
     dbstruct_event.create_event_table()
