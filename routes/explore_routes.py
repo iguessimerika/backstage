@@ -1,6 +1,7 @@
 from flask import Blueprint, redirect, render_template, request, url_for
 
 from database.explore import dbdata_explore
+from database.genre import dbdata_genre
 
 
 explore_bp = Blueprint("explore", __name__)
@@ -16,10 +17,19 @@ def explore_artists_organizers():
     if profile_type not in (1, 2):
         profile_type = None
 
-    profiles = dbdata_explore.get_profiles(profile_type)
+    # Filterwerte aus dem Formular (GET-Parameter)
+    filters = {
+        "name": request.args.get("search", "").strip(),
+        "location": request.args.get("location", "").strip(),
+        "genres": [g for g in request.args.getlist("genre", type=int) if g],
+    }
+
+    profiles = dbdata_explore.get_profiles(profile_type, filters)
 
     return render_template(
         "explore_artists_organizers.html",
         profiles=profiles,
-        profile_type=profile_type
+        profile_type=profile_type,
+        filters=filters,
+        genres=dbdata_genre.get_genres()
     )
