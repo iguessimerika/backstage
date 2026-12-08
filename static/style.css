@@ -279,7 +279,6 @@ h3, legend { font-family: var(--font-display); font-size: 17px; font-weight: 700
 .discover-filter { min-width: 0; }
 .discover-result-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .discover-result-header h2 { font-size: 18px; }
-.discover-sort { max-width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); cursor: pointer; }
 .discover-results { display: flex; flex-direction: column; gap: 12px; }
 .discover-profile-card { display: flex; align-items: center; gap: 20px; min-height: 104px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; transition: border-color .15s, box-shadow .15s; }
 .discover-profile-card:hover { border-color: var(--violet); box-shadow: var(--shadow); }
