@@ -33,7 +33,7 @@ def inject_nav():
             organizer_data = organizer.get_organizer_by_userid(userid)
             if organizer_data:
                 return {
-                    "nav_dashboard_url": "#",  # @WIP: organizer dashboard route
+                    "nav_dashboard_url": url_for("organizer.organizer_dashboard"),
                     "nav_profile_url": url_for("organizer.view_organizer", organizer_id=organizer_data.get("ORGANIZERID"))
                 }
 
