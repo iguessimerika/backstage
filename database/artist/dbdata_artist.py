@@ -45,6 +45,51 @@ def create_artist(data, user_id, picture=None,):
             cursor.close()
         connection.close()
 
+def update_artist(artist_id, data, picture=None):
+    connection = db.get_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+            UPDATE ARTIST
+            SET ARTISTNAME = %s, FIRSTNAME = %s, LASTNAME = %s,
+                LOCATION = %s, BIO = %s, GENRE_ID = %s, SUBGENRE_ID = %s
+            WHERE ARTISTID = %s
+            """,
+            (
+                data["artistname"],
+                data["firstname"],
+                data["lastname"],
+                data["location"],
+                data.get("bio", ""),
+                data.get("genre"),
+                (data.get("subgenre") or "").strip() or None,
+                artist_id,
+            ),
+        )
+
+        # Bild nur ersetzen, wenn ein neues hochgeladen wurde
+        picture_data = picture.read() if picture else None
+        if picture_data:
+            cursor.execute(
+                "UPDATE ARTIST SET PICTURE = %s WHERE ARTISTID = %s",
+                (picture_data, artist_id),
+            )
+
+        # Links komplett neu schreiben
+        dbdata_links.delete_links(cursor, artist_id, dbdata_links.ARTIST_RELATION_TYPE)
+        dbdata_links.insert_links(cursor, data, artist_id, dbdata_links.ARTIST_RELATION_TYPE)
+
+        connection.commit()
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+
 def get_picture(artist_id):
     connection = db.get_connection()
     cursor = None
