@@ -9,11 +9,10 @@
 </head>
 <body>
     {% with active_page = 'explore' %}{% include '_header.html' %}{% endwith %}
-
     <main class="container">
-        {% set status_info = event_status_colors.get(event.STATUS, {"label": "Unbekannt", "color": "#1c1e20"}) %}
-
-        {# 1. Dunkler Hero-Header oben #}
+        {% set status_info = event_status_colors.get(event.STATUS, {"label": "Unbekannt", "color": "#5C556B"}) %}
+        {% set organizer_name = organizer.NAME if organizer and organizer.NAME else 'Unbekannt' %}
+        {# 1. Dark hero header #}
         <header class="event-hero">
             <div class="event-hero-content">
                 <nav aria-label="Brotkrümelnavigation">
@@ -23,42 +22,43 @@
                         <li aria-current="page">{{ event.NAME }}</li>
                     </ol>
                 </nav>
-
                 <div class="event-hero-status-pill">
-                    <span class="event-hero-status-dot"></span>
+                    <span class="event-hero-status-dot" aria-hidden="true"></span>
                     <span>{{ status_info.label }}</span>
                 </div>
-
                 <h1>{{ event.NAME }}</h1>
                 <p class="event-hero-organizer">
-                    Veranstaltet von <strong>{{ organizer.NAME if organizer and organizer.NAME else 'Unbekannt' }}</strong>
+                    Veranstaltet von <strong>{{ organizer_name }}</strong>
                 </p>
             </div>
-
             <div class="event-hero-actions">
                 {% if is_owner %}
                     {# @WIP: link to url_for('event.edit_event', event_id=event.EVENTID) once the route exists #}
-                    <a class="btn btn-lime" href="#">✎ Bearbeiten</a>
+                    <a class="btn btn-lime" href="#">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                        Bearbeiten
+                    </a>
                 {% endif %}
                 <a class="btn btn-glass" href="{{ request.referrer or url_for('explore.explore') }}">Zurück</a>
             </div>
         </header>
-
-        {# 2. Bento-Grid: Links Beschreibung, Genres, Standort | Rechts Datum, Besucher, Zusatzinfos #}
+        {# 2. Bento grid: left = description, genres, location | right = date, visitors, extra info #}
         <div class="event-bento-grid">
-
-            {# LINKE HAUPTSPALTE #}
+            {# Main column #}
             <div class="event-bento-column">
-
-                {# Beschreibung #}
-                <section class="bento-card">
-                    <h2>Beschreibung</h2>
-                    <p style="white-space: pre-line;">{{ event.DESCRIPTION if event.DESCRIPTION and event.DESCRIPTION.strip() else 'Keine Beschreibung vorhanden.' }}</p>
+                <section class="bento-card" aria-labelledby="event-description-title">
+                    <h2 id="event-description-title">Beschreibung</h2>
+                    {% if event.DESCRIPTION and event.DESCRIPTION.strip() %}
+                        <p class="event-description">{{ event.DESCRIPTION }}</p>
+                    {% else %}
+                        <p class="muted">Keine Beschreibung vorhanden.</p>
+                    {% endif %}
                 </section>
-
-                {# Genres #}
-                <section class="bento-card">
-                    <h2>Genres</h2>
+                <section class="bento-card" aria-labelledby="event-genres-title">
+                    <h2 id="event-genres-title">Genres</h2>
                     {% if genres %}
                         <div class="genre-tag-list">
                             {% for genre in genres %}
@@ -69,20 +69,17 @@
                         <p class="muted">Keine Genres angegeben.</p>
                     {% endif %}
                 </section>
-
-                {# Standort & Karte #}
-                <section class="bento-card">
-                    <h2>Standort</h2>
+                <section class="bento-card" aria-labelledby="event-location-title">
+                    <h2 id="event-location-title">Standort</h2>
                     {% if address %}
                         {% set full_address = (address.STREET ~ ' ' ~ address.BUILDING_NO ~ ', ' ~ address.ZIP ~ ' ' ~ address.CITY) | trim %}
-                        <div class="location-line">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4527a0" stroke-width="2" aria-hidden="true">
-                                <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                                <circle cx="12" cy="9.5" r="2.5" />
+                        <p class="location-line">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                <circle cx="12" cy="10" r="3" />
                             </svg>
                             <span>{{ full_address }}</span>
-                        </div>
-
+                        </p>
                         {% if map_embed_url or (address.LATITUDE and address.LONGITUDE) %}
                             <div class="location-map-box">
                                 {% if map_embed_url %}
@@ -97,10 +94,10 @@
                                     </iframe>
                                 {% endif %}
                                 <a class="map-external-btn"
-                                   href="https://www.google.com/maps/search/?api=1&query={{ full_address | urlencode }}"
+                                   href="https://www.google.com/maps/search/?api=1&amp;query={{ full_address | urlencode }}"
                                    target="_blank"
                                    rel="noopener noreferrer">
-                                    In Karten öffnen ↗
+                                    In Karten öffnen <span aria-hidden="true">↗</span>
                                 </a>
                             </div>
                         {% endif %}
@@ -108,23 +105,17 @@
                         <p class="muted">Kein Standort hinterlegt.</p>
                     {% endif %}
                 </section>
-
             </div>
-
-            {# RECHTE SEITENLEISTE #}
-            <aside class="event-bento-column">
-
-                {# Datum & Uhrzeit #}
-                <section class="bento-card">
-                    <h2>Datum &amp; Uhrzeit</h2>
-
-                    {% set monate = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
-                    {% set tage_diff = (event.END_DATE.date() - event.BEGIN_DATE.date()).days + 1 %}
-
+            {# Sidebar #}
+            <aside class="event-bento-column" aria-label="Eckdaten">
+                <section class="bento-card" aria-labelledby="event-date-title">
+                    <h2 id="event-date-title">Datum &amp; Uhrzeit</h2>
+                    {% set month_names = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
+                    {% set day_count = (event.END_DATE.date() - event.BEGIN_DATE.date()).days + 1 %}
                     <div class="date-widget-row">
                         <div class="calendar-badge" aria-hidden="true">
                             <span class="calendar-badge-day">{{ event.BEGIN_DATE.strftime('%d') }}</span>
-                            <span class="calendar-badge-month">{{ monate[event.BEGIN_DATE.month - 1] }}</span>
+                            <span class="calendar-badge-month">{{ month_names[event.BEGIN_DATE.month - 1] }}</span>
                         </div>
                         <div>
                             <div class="date-range-text">
@@ -135,50 +126,39 @@
                                 {% endif %}
                             </div>
                             <div class="date-duration-sub">
-                                {{ tage_diff }} {% if tage_diff == 1 %}Tag{% else %}Tage{% endif %}
+                                {{ day_count }} {% if day_count == 1 %}Tag{% else %}Tage{% endif %}
                             </div>
                         </div>
                     </div>
-
-                    <div class="time-pill-box">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4527a0" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
+                    <p class="time-pill-box">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 2" />
                         </svg>
                         <span>Beginn ab <strong>{{ event.BEGIN_DATE.strftime('%H:%M') }} Uhr</strong></span>
-                    </div>
+                    </p>
                 </section>
-
-                {# Erwartete Besucher (Lime-Highlight-Karte, falls vorhanden) #}
+                {# Expected visitors – lime highlight card, only if set #}
                 {% if event.EXPECTED_VISITORS %}
-                    <section class="bento-card bento-card-lime">
+                    <section class="bento-card bento-card-lime" aria-label="Erwartete Besucher">
                         <div class="visitors-eyebrow">Erwartete Besucher</div>
-                        <div class="visitors-count">
-                            {{ "{:,}".format(event.EXPECTED_VISITORS).replace(",", ".") }}
-                        </div>
+                        <div class="visitors-count">{{ "{:,}".format(event.EXPECTED_VISITORS).replace(",", ".") }}</div>
                     </section>
                 {% endif %}
-
-                {# Zusatzinfos #}
-                <section class="bento-card">
-                    <h2>Zusatzinfos <span class="optional-hint">(optional)</span></h2>
-
+                <section class="bento-card" aria-labelledby="event-meta-title">
+                    <h2 id="event-meta-title">Zusatzinfos <span class="optional-hint">(optional)</span></h2>
                     <div class="meta-kv-row">
                         <span class="muted">Status</span>
-                        <span class="status-pill-inline" style="color: {{ status_info.color }};">
-                            ● {{ status_info.label }}
-                        </span>
+                        <span class="status-pill-inline" style="--status-color: {{ status_info.color }};">{{ status_info.label }}</span>
                     </div>
-
                     <div class="meta-kv-row">
                         <span class="muted">Veranstalter</span>
-                        <strong>{{ organizer.NAME if organizer and organizer.NAME else 'Unbekannt' }}</strong>
+                        <strong>{{ organizer_name }}</strong>
                     </div>
                 </section>
-
             </aside>
-
         </div>
     </main>
 </body>
 </html>
+ 
