@@ -1,6 +1,8 @@
 from flask import Blueprint, redirect, render_template, request, url_for
-
+from database.address import dbdata_address
+from database.event import dbdata_event
 from database.explore import dbdata_explore
+from database.genre import dbdata_genre
 
 
 explore_bp = Blueprint("explore", __name__)
@@ -22,4 +24,21 @@ def explore_artists_organizers():
         "explore_artists_organizers.html",
         profiles=profiles,
         profile_type=profile_type
+    )
+    
+@explore_bp.route("/explore/events")
+def explore_events():
+    search = request.args.get("search")
+    location = request.args.get("location")
+    genre_id = request.args.get("genre_id", type=int)
+
+    events = dbdata_event.get_events(search=search, location=location, genre_id=genre_id)
+    locations = dbdata_address.get_locations()
+    genres = dbdata_genre.get_genres()
+    print(events)
+    return render_template(
+        "explore_events.html",
+        events=events,
+        locations=locations,
+        genres=genres
     )

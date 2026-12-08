@@ -434,3 +434,114 @@ function initEventDates() {
 }
 
 initEventDates();
+
+
+/* --- Filter picker (explore events) ---
+   Searchable single-select dropdown in the style of the genre picker.
+   Markup: .filter-picker[data-filter-picker] with a hidden input (name = filter),
+   a text input (combobox) and a .suggest-list. Selecting an option submits the form. */
+function initFilterPicker(picker) {
+    const hidden = picker.querySelector('input[type="hidden"]');
+    const search = picker.querySelector(".filter-picker-input");
+    const list = picker.querySelector(".suggest-list");
+    const empty = list.querySelector(".suggest-empty");
+    const options = [...list.querySelectorAll(".suggest-option")];
+    const defaultPlaceholder = search.placeholder; // e.g. "Alle Genres"
+    let activeIndex = -1;
+
+    // Label of the currently selected option ("" for "Alle ...")
+    const selectedOption = () => options.find(option => option.dataset.value === hidden.value);
+    const selectedLabel = () => {
+        const option = selectedOption();
+        return option && option.dataset.value !== "" ? option.textContent.trim() : "";
+    };
+
+    const visibleOptions = () => options.filter(option => !option.hidden);
+
+    function setActive(index) {
+        const visible = visibleOptions();
+        options.forEach(option => option.classList.remove("is-active"));
+        activeIndex = visible.length ? Math.max(0, Math.min(index, visible.length - 1)) : -1;
+        if (activeIndex < 0) {
+            search.removeAttribute("aria-activedescendant");
+            return;
+        }
+        const active = visible[activeIndex];
+        active.classList.add("is-active");
+        search.setAttribute("aria-activedescendant", active.id);
+        active.scrollIntoView({ block: "nearest" });
+    }
+
+    function filterOptions(query) {
+        const text = query.trim().toLowerCase();
+        options.forEach(option => {
+            option.hidden = !option.textContent.toLowerCase().includes(text);
+        });
+        empty.hidden = visibleOptions().length > 0;
+    }
+
+    function openList() {
+        // Empty field while open, so typing searches right away
+        search.placeholder = selectedLabel() || defaultPlaceholder;
+        search.value = "";
+        filterOptions("");
+        list.hidden = false;
+        search.setAttribute("aria-expanded", "true");
+        setActive(Math.max(0, visibleOptions().indexOf(selectedOption())));
+    }
+
+    function closeList() {
+        list.hidden = true;
+        search.setAttribute("aria-expanded", "false");
+        search.removeAttribute("aria-activedescendant");
+        search.placeholder = defaultPlaceholder;
+        search.value = selectedLabel(); // restore the current selection
+    }
+
+    function selectOption(option) {
+        const changed = hidden.value !== option.dataset.value;
+        hidden.value = option.dataset.value;
+        closeList();
+        search.blur();
+        if (changed) hidden.form.submit();
+    }
+
+    search.addEventListener("focus", openList);
+    search.addEventListener("click", () => { if (list.hidden) openList(); });
+    search.addEventListener("input", () => {
+        filterOptions(search.value);
+        setActive(0);
+    });
+    search.addEventListener("blur", closeList);
+
+    search.addEventListener("keydown", event => {
+        const visible = visibleOptions();
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            list.hidden ? openList() : setActive(activeIndex + 1);
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActive(activeIndex - 1);
+        } else if (event.key === "Enter") {
+            // Choose the active option instead of submitting the raw text
+            event.preventDefault();
+            if (!list.hidden && visible[activeIndex]) selectOption(visible[activeIndex]);
+        } else if (event.key === "Escape") {
+            closeList();
+            search.blur();
+        }
+    });
+
+    // Keep focus in the field while clicking an option
+    list.addEventListener("mousedown", event => event.preventDefault());
+    list.addEventListener("click", event => {
+        const option = event.target.closest(".suggest-option");
+        if (option) selectOption(option);
+    });
+    list.addEventListener("mousemove", event => {
+        const option = event.target.closest(".suggest-option");
+        if (option) setActive(visibleOptions().indexOf(option));
+    });
+}
+
+document.querySelectorAll("[data-filter-picker]").forEach(initFilterPicker);

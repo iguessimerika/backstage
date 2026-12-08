@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Backstage – Veranstaltungen entdecken</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+
+<body>
+
+    {% with active_page = 'explore' %}
+        {% include '_header.html' %}
+    {% endwith %}
+
+    {# German month abbreviations for the date tile #}
+    {% set month_names = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN',
+                          'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
+
+    <main class="discover-container">
+
+        <!-- Search and filters share one form, so filters keep the search term -->
+        <form method="GET" action="{{ request.path }}">
+
+            <!-- Hero: heading, create button, search -->
+            <section class="event-hero">
+
+                <span class="event-hero-eyebrow">Entdecken</span>
+
+                <h1>Veranstaltungen</h1>
+
+                <p>
+                    Suche nach Namen oder grenze die Ergebnisse
+                    mit Filtern ein.
+                </p>
+
+                <div class="event-hero-actions">
+
+                    <a class="btn btn-accent event-create-button"
+                       href="{{ url_for('event.create_event') }}">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+
+                        Veranstaltung erstellen
+
+                    </a>
+
+                    <div class="event-search-row">
+
+                        <label for="search" class="visually-hidden">
+                            Veranstaltungen suchen
+                        </label>
+
+                        <svg class="event-search-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-3.5-3.5"/>
+                        </svg>
+
+                        <input
+                            type="search"
+                            id="search"
+                            name="search"
+                            value="{{ request.args.get('search', '') }}"
+                            placeholder="Name oder Veranstalter suchen ..."
+                        >
+
+                        <button type="submit"
+                                class="discover-search-button">
+                            Suchen
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Filters: searchable dropdowns (filter picker in script.js) -->
+            <section class="discover-filters event-filters">
+
+                <!-- Location -->
+                {% set current_location = request.args.get('location', '') %}
+
+                <div class="discover-filter">
+
+                    <label for="location-search">Standort</label>
+
+                    <div class="filter-picker" data-filter-picker>
+
+                        <!-- Value that is sent with the form -->
+                        <input type="hidden" name="location" value="{{ current_location }}">
+
+                        <input class="input filter-picker-input"
+                               id="location-search"
+                               type="text"
+                               value="{{ current_location }}"
+                               placeholder="Alle Standorte"
+                               autocomplete="off"
+                               role="combobox"
+                               aria-expanded="false"
+                               aria-controls="location-options"
+                               aria-autocomplete="list">
+
+                        <svg class="filter-picker-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+
+                        <ul class="suggest-list" id="location-options" role="listbox" aria-label="Standorte" hidden>
+
+                            <li class="suggest-option" id="location-option-all" role="option"
+                                data-value=""
+                                aria-selected="{{ 'true' if not current_location else 'false' }}">
+                                Alle Standorte
+                            </li>
+
+                            {% for city in locations %}
+                                <li class="suggest-option" id="location-option-{{ loop.index }}" role="option"
+                                    data-value="{{ city }}"
+                                    aria-selected="{{ 'true' if city == current_location else 'false' }}">
+                                    {{ city }}
+                                </li>
+                            {% endfor %}
+
+                            <li class="suggest-empty" hidden>Kein passender Standort gefunden</li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Genre -->
+                {% set current_genre = request.args.get('genre', '') %}
+
+                {# Look up the label of the selected genre for the input field #}
+                {% set genre_state = namespace(label='') %}
+                {% for genre in genres %}
+                    {% if genre.GENREID | string == current_genre %}
+                        {% set genre_state.label = genre.VALUE %}
+                    {% endif %}
+                {% endfor %}
+
+                <div class="discover-filter">
+
+                    <label for="genre-filter-search">Genre</label>
+
+                    <div class="filter-picker" data-filter-picker>
+
+                        <input type="hidden" name="genre" value="{{ current_genre }}">
+
+                        <input class="input filter-picker-input"
+                               id="genre-filter-search"
+                               type="text"
+                               value="{{ genre_state.label }}"
+                               placeholder="Alle Genres"
+                               autocomplete="off"
+                               role="combobox"
+                               aria-expanded="false"
+                               aria-controls="genre-filter-options"
+                               aria-autocomplete="list">
+
+                        <svg class="filter-picker-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+
+                        <ul class="suggest-list" id="genre-filter-options" role="listbox" aria-label="Genres" hidden>
+
+                            <li class="suggest-option" id="genre-filter-option-all" role="option"
+                                data-value=""
+                                aria-selected="{{ 'true' if not current_genre else 'false' }}">
+                                Alle Genres
+                            </li>
+
+                            {% for genre in genres | sort(attribute='VALUE') %}
+                                <li class="suggest-option" id="genre-filter-option-{{ genre.GENREID }}" role="option"
+                                    data-value="{{ genre.GENREID }}"
+                                    aria-selected="{{ 'true' if genre.GENREID | string == current_genre else 'false' }}">
+                                    {{ genre.VALUE }}
+                                </li>
+                            {% endfor %}
+
+                            <li class="suggest-empty" hidden>Kein passendes Genre gefunden</li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Result header with sorting -->
+            <section class="discover-result-header">
+
+                <h2>{{ events | length }} Ergebnisse</h2>
+
+                <div class="event-sort">
+
+                    <label for="sort">Sortieren</label>
+
+                    <select id="sort"
+                            name="sort"
+                            class="discover-sort"
+                            onchange="this.form.submit()">
+
+                        {% set sort = request.args.get('sort', 'relevance') %}
+
+                        <option value="relevance"
+                            {% if sort == 'relevance' %}selected{% endif %}>
+                            Relevanz
+                        </option>
+
+                        <option value="date_asc"
+                            {% if sort == 'date_asc' %}selected{% endif %}>
+                            Datum aufsteigend
+                        </option>
+
+                        <option value="date_desc"
+                            {% if sort == 'date_desc' %}selected{% endif %}>
+                            Datum absteigend
+                        </option>
+
+                        <option value="name"
+                            {% if sort == 'name' %}selected{% endif %}>
+                            Name A–Z
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </section>
+
+        </form>
+
+
+        <!-- Event list -->
+        <section class="discover-results">
+
+            {% for event in events %}
+
+                {# Date tile colour rotates: dark, violet, lime, pink #}
+                {% set tile_styles = ['tile-dark', 'tile-violet', 'tile-lime', 'tile-pink'] %}
+
+                <article class="discover-profile-card event-card">
+
+                    <!-- Date tile -->
+                    <time class="event-date-tile {{ tile_styles[loop.index0 % 4] }}"
+                          datetime="{{ event.BEGIN_DATE.strftime('%Y-%m-%d') }}">
+
+                        <span class="event-date-day">
+                            {{ event.BEGIN_DATE.strftime('%d') }}
+                        </span>
+
+                        <span class="event-date-month">
+                            {{ month_names[event.BEGIN_DATE.month - 1] }}
+                        </span>
+
+                    </time>
+
+
+                    <!-- Event data -->
+                    <div class="discover-profile-info">
+
+                        <!-- Organizer (LEFT JOIN, may be empty) -->
+                        {% if event.ORGANIZER_NAME %}
+                            <span class="discover-profile-type">
+                                {{ event.ORGANIZER_NAME }}
+                            </span>
+                        {% endif %}
+
+                        <h3>{{ event.NAME }}</h3>
+
+                        <!-- City and date; shows a range for multi-day events -->
+                        <div class="discover-profile-meta">
+
+                            {% if event.CITY %}
+                                {{ event.CITY }} ·
+                            {% endif %}
+
+                            {{ event.BEGIN_DATE.strftime('%d.%m.%Y') }}
+
+                            {% if event.END_DATE and event.END_DATE.date() != event.BEGIN_DATE.date() %}
+                                – {{ event.END_DATE.strftime('%d.%m.%Y') }}
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Description -->
+                        {% if event.DESCRIPTION %}
+                            <p class="discover-profile-bio">
+                                {{ event.DESCRIPTION }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Open event -->
+                    <div class="discover-profile-action">
+
+                        {# @WIP: link to the event detail page once the route exists,
+                           e.g. url_for('event.show_event', event_id=event.ID) #}
+                        <a class="discover-profile-button"
+                           href="#"
+                           data-event-id="{{ event.ID }}">
+                            Öffnen <span aria-hidden="true">→</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <!-- No results -->
+                <div class="discover-empty">
+
+                    <h3>Keine Veranstaltungen gefunden</h3>
+
+                    <p>
+                        Passe die Suche oder die Filter an,
+                        um weitere Veranstaltungen zu sehen.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
