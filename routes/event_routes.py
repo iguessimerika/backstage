@@ -64,4 +64,4 @@ def event_detail(event_id):
         abort(404)
 
     # Entpackt das Dictionary (**context) als einzelne Variablen direkt in das Jinja2-Template
-    return render_template("event_detail.html", **context)
+    return render_template("show_event.html", **context)

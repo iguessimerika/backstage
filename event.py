@@ -49,3 +49,6 @@ def save_event(form_data, organizer_id):
 
 def save_event_genres(event_id, genre_ids):
     dbdata_eventgenre.create_multiple_eventgenres(event_id, genre_ids)
+
+def get_event_details(event_id, current_user_id=None):
+    return dbdata_event.get_event_details(event_id, current_user_id)

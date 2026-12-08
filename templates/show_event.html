@@ -1,140 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Backstage – {{ event.NAME }}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.NAME }} – Backstage</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='script.js') }}" defer></script>
-    <style>
-        .event-header-row {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .event-header-actions {
-            display: flex;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .detail-section {
-            padding: 24px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .detail-section:first-of-type {
-            padding-top: 0;
-        }
-
-        .detail-section:last-of-type {
-            padding-bottom: 0;
-            border-bottom: 0;
-        }
-
-        .detail-section h2 {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .detail-meta-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .detail-meta-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .detail-icon {
-            width: 18px;
-            height: 18px;
-            fill: none;
-            stroke: var(--muted);
-            stroke-width: 1.5;
-            flex-shrink: 0;
-        }
-
-        .genre-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .genre-badge {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #e3e5e8;
-            color: var(--text);
-        }
-
-        /* Farbige Tags analog zum Mockup */
-        .genre-badge:nth-child(4n+1) { background: #f2a2a2; color: #3b1212; }
-        .genre-badge:nth-child(4n+2) { background: #9db7f0; color: #132347; }
-        .genre-badge:nth-child(4n+3) { background: #8ce3b0; color: #113821; }
-        .genre-badge:nth-child(4n+4) { background: #f5d38c; color: #422e08; }
-
-        .event-description-text {
-            white-space: pre-line;
-            max-width: 75ch;
-        }
-
-        .location-map-preview {
-            margin-top: 12px;
-            width: 260px;
-            height: 130px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            background: var(--surface-soft);
-            overflow: hidden;
-        }
-
-        .location-map-preview iframe,
-        .location-map-preview img {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            object-fit: cover;
-        }
-
-        .status-text-published { color: var(--success); font-weight: 700; }
-        .status-text-cancelled { color: var(--error); font-weight: 700; }
-        .status-text-default { color: var(--text); font-weight: 700; }
-
-        @media (max-width: 700px) {
-            .event-header-row {
-                flex-direction: column;
-            }
-            .event-header-actions {
-                width: 100%;
-            }
-            .event-header-actions .btn {
-                flex: 1;
-            }
-            .location-map-preview {
-                width: 100%;
-            }
-        }
-    </style>
 </head>
-
 <body>
     {% with active_page = 'explore' %}{% include '_header.html' %}{% endwith %}
 
     <main class="container">
-        <section class="card" id="event-detail">
+        {% set status_info = event_status_colors.get(event.STATUS, {"label": "Unbekannt", "color": "#1c1e20"}) %}
 
-            {# Kopfbereich: Name, Veranstalter, Bearbeiten (nur Ersteller) & Zurück (vorherige Seite) #}
-            <div class="form-header">
+        {# 1. Dunkler Hero-Header oben #}
+        <header class="event-hero">
+            <div class="event-hero-content">
                 <nav aria-label="Brotkrümelnavigation">
                     <ol class="breadcrumb">
                         {# @WIP: link to the event overview once the page exists #}
@@ -143,117 +24,161 @@
                     </ol>
                 </nav>
 
-                <div class="event-header-row">
-                    <div>
-                        <h1>{{ event.NAME }}</h1>
-                        <p class="lead">
-                            Veranstaltet von {{ organizer.NAME if organizer and organizer.NAME else 'Unbekannt' }}
-                        </p>
-                    </div>
-
-                    <div class="event-header-actions">
-                        {% if is_owner %}
-                        {# @WIP: link to url_for('event.edit_event', event_id=event.EVENTID) once the route exists #}
-                        <a class="btn" href="#">Bearbeiten</a>
-                        {% endif %}
-                        <a class="btn btn-secondary" href="{{ request.referrer or url_for('explore.explore') }}">Zurück</a>
-                    </div>
-                </div>
-            </div>
-
-            {# 1. Datum (TT.MM.JJJJ bzw. Zeitraum) und Beginnzeit #}
-            <div class="detail-section">
-                <h2>Datum &amp; Uhrzeit</h2>
-                <div class="detail-meta-row">
-                    <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>
-                        {% if event.BEGIN_DATE.date() == event.END_DATE.date() %}
-                            {{ event.BEGIN_DATE.strftime('%d.%m.%Y') }}
-                        {% else %}
-                            {{ event.BEGIN_DATE.strftime('%d.%m.%Y') }} – {{ event.END_DATE.strftime('%d.%m.%Y') }}
-                        {% endif %}
-                    </span>
-                </div>
-                <div class="detail-meta-row">
-                    <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span>Beginn: {{ event.BEGIN_DATE.strftime('%H:%M') }} Uhr</span>
-                </div>
-            </div>
-
-            {# 2. Zugeordnete Genres als farbige Tags (ausblenden, wenn leer) #}
-            {% if genres %}
-            <div class="detail-section">
-                <h2>Genres</h2>
-                <div class="genre-badges">
-                    {% for genre in genres %}
-                    <span class="genre-badge">{{ genre.VALUE }}</span>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-
-            {# 3. Vollständige Beschreibung (ausblenden, wenn leer) #}
-            {% if event.DESCRIPTION and event.DESCRIPTION.strip() %}
-            <div class="detail-section">
-                <h2>Beschreibung</h2>
-                <p class="event-description-text">{{ event.DESCRIPTION }}</p>
-            </div>
-            {% endif %}
-
-            {# 4. Standort mit Adresse & Kartenausschnitt (ausblenden, wenn leer) #}
-            {% if address %}
-            <div class="detail-section">
-                <h2>Standort</h2>
-                <div class="detail-meta-row">
-                    <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-                        <circle cx="12" cy="9.5" r="2.5" />
-                    </svg>
-                    <span>
-                        {{ address.STREET }} {{ address.BUILDING_NO }}, {{ address.ZIP }} {{ address.CITY }}
-                    </span>
+                <div class="event-hero-status-pill">
+                    <span class="event-hero-status-dot"></span>
+                    <span>{{ status_info.label }}</span>
                 </div>
 
-                {% if map_embed_url or (address.LATITUDE and address.LONGITUDE) %}
-                <div class="location-map-preview">
-                    {% if map_embed_url %}
-                        <iframe src="{{ map_embed_url }}" title="Kartenausschnitt des Veranstaltungsorts" loading="lazy"></iframe>
-                    {% else %}
-                        {% set lon = address.LONGITUDE | float %}
-                        {% set lat = address.LATITUDE | float %}
-                        <iframe
-                            src="https://www.openstreetmap.org/export/embed.html?bbox={{ lon - 0.005 }},{{ lat - 0.003 }},{{ lon + 0.005 }},{{ lat + 0.003 }}&amp;layer=mapnik&amp;marker={{ lat }},{{ lon }}"
-                            title="Kartenausschnitt des Veranstaltungsorts"
-                            loading="lazy">
-                        </iframe>
-                    {% endif %}
-                </div>
-                {% endif %}
-            </div>
-            {% endif %}
-
-            {# 5. Status der Veranstaltung (gemappt über keyword.py -> event_status()) #}
-            <div class="detail-section">
-                <h2>Status</h2>
-                <p>
-                    {% set status_label = event_status.get(event.STATUS, 'Unbekannt') %}
-                    <span class="{% if event.STATUS == 1 %}status-text-published{% elif event.STATUS == 3 %}status-text-cancelled{% else %}status-text-default{% endif %}">
-                        {{ status_label }}
-                    </span>
+                <h1>{{ event.NAME }}</h1>
+                <p class="event-hero-organizer">
+                    Veranstaltet von <strong>{{ organizer.NAME if organizer and organizer.NAME else 'Unbekannt' }}</strong>
                 </p>
             </div>
 
-        </section>
+            <div class="event-hero-actions">
+                {% if is_owner %}
+                    {# @WIP: link to url_for('event.edit_event', event_id=event.EVENTID) once the route exists #}
+                    <a class="btn btn-lime" href="#">✎ Bearbeiten</a>
+                {% endif %}
+                <a class="btn btn-glass" href="{{ request.referrer or url_for('explore.explore') }}">Zurück</a>
+            </div>
+        </header>
+
+        {# 2. Bento-Grid: Links Beschreibung, Genres, Standort | Rechts Datum, Besucher, Zusatzinfos #}
+        <div class="event-bento-grid">
+
+            {# LINKE HAUPTSPALTE #}
+            <div class="event-bento-column">
+
+                {# Beschreibung #}
+                <section class="bento-card">
+                    <h2>Beschreibung</h2>
+                    <p style="white-space: pre-line;">{{ event.DESCRIPTION if event.DESCRIPTION and event.DESCRIPTION.strip() else 'Keine Beschreibung vorhanden.' }}</p>
+                </section>
+
+                {# Genres #}
+                <section class="bento-card">
+                    <h2>Genres</h2>
+                    {% if genres %}
+                        <div class="genre-tag-list">
+                            {% for genre in genres %}
+                                <span class="genre-pill">{{ genre.VALUE }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted">Keine Genres angegeben.</p>
+                    {% endif %}
+                </section>
+
+                {# Standort & Karte #}
+                <section class="bento-card">
+                    <h2>Standort</h2>
+                    {% if address %}
+                        {% set full_address = (address.STREET ~ ' ' ~ address.BUILDING_NO ~ ', ' ~ address.ZIP ~ ' ' ~ address.CITY) | trim %}
+                        <div class="location-line">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4527a0" stroke-width="2" aria-hidden="true">
+                                <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                                <circle cx="12" cy="9.5" r="2.5" />
+                            </svg>
+                            <span>{{ full_address }}</span>
+                        </div>
+
+                        {% if map_embed_url or (address.LATITUDE and address.LONGITUDE) %}
+                            <div class="location-map-box">
+                                {% if map_embed_url %}
+                                    <iframe src="{{ map_embed_url }}" title="Kartenausschnitt des Veranstaltungsorts" loading="lazy"></iframe>
+                                {% else %}
+                                    {% set lon = address.LONGITUDE | float %}
+                                    {% set lat = address.LATITUDE | float %}
+                                    <iframe
+                                        src="https://www.openstreetmap.org/export/embed.html?bbox={{ lon - 0.005 }},{{ lat - 0.003 }},{{ lon + 0.005 }},{{ lat + 0.003 }}&amp;layer=mapnik&amp;marker={{ lat }},{{ lon }}"
+                                        title="Kartenausschnitt des Veranstaltungsorts"
+                                        loading="lazy">
+                                    </iframe>
+                                {% endif %}
+                                <a class="map-external-btn"
+                                   href="https://www.google.com/maps/search/?api=1&query={{ full_address | urlencode }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    In Karten öffnen ↗
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="muted">Kein Standort hinterlegt.</p>
+                    {% endif %}
+                </section>
+
+            </div>
+
+            {# RECHTE SEITENLEISTE #}
+            <aside class="event-bento-column">
+
+                {# Datum & Uhrzeit #}
+                <section class="bento-card">
+                    <h2>Datum &amp; Uhrzeit</h2>
+
+                    {% set monate = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
+                    {% set tage_diff = (event.END_DATE.date() - event.BEGIN_DATE.date()).days + 1 %}
+
+                    <div class="date-widget-row">
+                        <div class="calendar-badge" aria-hidden="true">
+                            <span class="calendar-badge-day">{{ event.BEGIN_DATE.strftime('%d') }}</span>
+                            <span class="calendar-badge-month">{{ monate[event.BEGIN_DATE.month - 1] }}</span>
+                        </div>
+                        <div>
+                            <div class="date-range-text">
+                                {% if event.BEGIN_DATE.date() == event.END_DATE.date() %}
+                                    {{ event.BEGIN_DATE.strftime('%d.%m.%Y') }}
+                                {% else %}
+                                    {{ event.BEGIN_DATE.strftime('%d.%m.%Y') }} – {{ event.END_DATE.strftime('%d.%m.%Y') }}
+                                {% endif %}
+                            </div>
+                            <div class="date-duration-sub">
+                                {{ tage_diff }} {% if tage_diff == 1 %}Tag{% else %}Tage{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-pill-box">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4527a0" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>Beginn ab <strong>{{ event.BEGIN_DATE.strftime('%H:%M') }} Uhr</strong></span>
+                    </div>
+                </section>
+
+                {# Erwartete Besucher (Lime-Highlight-Karte, falls vorhanden) #}
+                {% if event.EXPECTED_VISITORS %}
+                    <section class="bento-card bento-card-lime">
+                        <div class="visitors-eyebrow">Erwartete Besucher</div>
+                        <div class="visitors-count">
+                            {{ "{:,}".format(event.EXPECTED_VISITORS).replace(",", ".") }}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {# Zusatzinfos #}
+                <section class="bento-card">
+                    <h2>Zusatzinfos <span class="optional-hint">(optional)</span></h2>
+
+                    <div class="meta-kv-row">
+                        <span class="muted">Status</span>
+                        <span class="status-pill-inline" style="color: {{ status_info.color }};">
+                            ● {{ status_info.label }}
+                        </span>
+                    </div>
+
+                    <div class="meta-kv-row">
+                        <span class="muted">Veranstalter</span>
+                        <strong>{{ organizer.NAME if organizer and organizer.NAME else 'Unbekannt' }}</strong>
+                    </div>
+                </section>
+
+            </aside>
+
+        </div>
     </main>
-
 </body>
-
 </html>

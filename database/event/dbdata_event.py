@@ -1,5 +1,5 @@
 from urllib.parse import quote
-from keywords import event_status
+from keywords import event_status, event_status_colors
 import db
 
 
@@ -29,7 +29,7 @@ def create_event(data):
 
     except Exception as e:  # noqa: BLE001
         connection.rollback()
-        raise e
+        raise 
 
     finally:
         if cursor:
@@ -112,6 +112,7 @@ def get_event_details(event_id, current_user_id=None):
             "address": address,
             "genres": genres,
             "event_status": event_status(),
+            "event_status_colors": event_status_colors(),
             "is_owner": is_owner,
             "map_embed_url": map_embed_url,
         }
