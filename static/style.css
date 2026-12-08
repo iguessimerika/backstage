@@ -278,7 +278,6 @@ h3, legend { font-size: 21px; font-weight: 700; }
 .discover-filter { min-width: 0; }
 .discover-result-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .discover-result-header h2 { font-size: 18px; }
-.discover-sort { max-width: 100%; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
 .discover-results { display: flex; flex-direction: column; gap: 12px; }
 .discover-profile-card { display: flex; align-items: center; gap: 20px; min-height: 104px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .discover-profile-card:hover { border-color: var(--muted); }
