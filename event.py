@@ -3,7 +3,6 @@ from database.event import dbdata_event, dbstruct_event
 from database.address import dbdata_address, dbstruct_address
 from flask import request
 
-from keywords import event_status_reverse
 
 def init_event_dbs():
     dbstruct_event.create_event_table()
@@ -50,3 +49,6 @@ def save_event(form_data, organizer_id):
 
 def save_event_genres(event_id, genre_ids):
     dbdata_eventgenre.create_multiple_eventgenres(event_id, genre_ids)
+
+def get_event_details(event_id, current_user_id=None):
+    return dbdata_event.get_event_details(event_id, current_user_id)

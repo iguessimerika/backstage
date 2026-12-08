@@ -14,3 +14,11 @@ def event_status_reverse():
         "completed": 2,
         "cancelled": 3
     }
+
+def event_status_colors():
+    return {
+        0: {"label": "Geplant", "color": "#235fbb"},
+        1: {"label": "Veröffentlicht", "color": "#226338"},
+        2: {"label": "Beendet", "color": "#666d78"},
+        3: {"label": "Abgesagt", "color": "#ad2424"}
+    }
