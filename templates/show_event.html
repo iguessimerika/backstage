@@ -9,11 +9,13 @@
 </head>
 <body>
     {% with active_page = 'explore' %}{% include '_header.html' %}{% endwith %}
+
     <main class="container">
         {% set status_info = event_status_colors.get(event.STATUS, {"label": "Unbekannt", "color": "#5C556B"}) %}
         {% set organizer_name = organizer.NAME if organizer and organizer.NAME else 'Unbekannt' %}
+
         {# 1. Dark hero header #}
-        <header class="event-hero">
+        <header class="event-hero event-hero-detail">
             <div class="event-hero-content">
                 <nav aria-label="Brotkrümelnavigation">
                     <ol class="breadcrumb">
@@ -22,15 +24,18 @@
                         <li aria-current="page">{{ event.NAME }}</li>
                     </ol>
                 </nav>
+
                 <div class="event-hero-status-pill">
                     <span class="event-hero-status-dot" aria-hidden="true"></span>
                     <span>{{ status_info.label }}</span>
                 </div>
+
                 <h1>{{ event.NAME }}</h1>
                 <p class="event-hero-organizer">
                     Veranstaltet von <strong>{{ organizer_name }}</strong>
                 </p>
             </div>
+
             <div class="event-hero-actions">
                 {% if is_owner %}
                     {# @WIP: link to url_for('event.edit_event', event_id=event.EVENTID) once the route exists #}
@@ -45,10 +50,13 @@
                 <a class="btn btn-glass" href="{{ request.referrer or url_for('explore.explore') }}">Zurück</a>
             </div>
         </header>
+
         {# 2. Bento grid: left = description, genres, location | right = date, visitors, extra info #}
         <div class="event-bento-grid">
+
             {# Main column #}
             <div class="event-bento-column">
+
                 <section class="bento-card" aria-labelledby="event-description-title">
                     <h2 id="event-description-title">Beschreibung</h2>
                     {% if event.DESCRIPTION and event.DESCRIPTION.strip() %}
@@ -57,6 +65,7 @@
                         <p class="muted">Keine Beschreibung vorhanden.</p>
                     {% endif %}
                 </section>
+
                 <section class="bento-card" aria-labelledby="event-genres-title">
                     <h2 id="event-genres-title">Genres</h2>
                     {% if genres %}
@@ -69,6 +78,7 @@
                         <p class="muted">Keine Genres angegeben.</p>
                     {% endif %}
                 </section>
+
                 <section class="bento-card" aria-labelledby="event-location-title">
                     <h2 id="event-location-title">Standort</h2>
                     {% if address %}
@@ -80,6 +90,7 @@
                             </svg>
                             <span>{{ full_address }}</span>
                         </p>
+
                         {% if map_embed_url or (address.LATITUDE and address.LONGITUDE) %}
                             <div class="location-map-box">
                                 {% if map_embed_url %}
@@ -105,13 +116,18 @@
                         <p class="muted">Kein Standort hinterlegt.</p>
                     {% endif %}
                 </section>
+
             </div>
+
             {# Sidebar #}
             <aside class="event-bento-column" aria-label="Eckdaten">
+
                 <section class="bento-card" aria-labelledby="event-date-title">
                     <h2 id="event-date-title">Datum &amp; Uhrzeit</h2>
+
                     {% set month_names = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
                     {% set day_count = (event.END_DATE.date() - event.BEGIN_DATE.date()).days + 1 %}
+
                     <div class="date-widget-row">
                         <div class="calendar-badge" aria-hidden="true">
                             <span class="calendar-badge-day">{{ event.BEGIN_DATE.strftime('%d') }}</span>
@@ -130,6 +146,7 @@
                             </div>
                         </div>
                     </div>
+
                     <p class="time-pill-box">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="9" />
@@ -138,6 +155,7 @@
                         <span>Beginn ab <strong>{{ event.BEGIN_DATE.strftime('%H:%M') }} Uhr</strong></span>
                     </p>
                 </section>
+
                 {# Expected visitors – lime highlight card, only if set #}
                 {% if event.EXPECTED_VISITORS %}
                     <section class="bento-card bento-card-lime" aria-label="Erwartete Besucher">
@@ -145,20 +163,24 @@
                         <div class="visitors-count">{{ "{:,}".format(event.EXPECTED_VISITORS).replace(",", ".") }}</div>
                     </section>
                 {% endif %}
+
                 <section class="bento-card" aria-labelledby="event-meta-title">
                     <h2 id="event-meta-title">Zusatzinfos <span class="optional-hint">(optional)</span></h2>
+
                     <div class="meta-kv-row">
                         <span class="muted">Status</span>
                         <span class="status-pill-inline" style="--status-color: {{ status_info.color }};">{{ status_info.label }}</span>
                     </div>
+
                     <div class="meta-kv-row">
                         <span class="muted">Veranstalter</span>
                         <strong>{{ organizer_name }}</strong>
                     </div>
                 </section>
+
             </aside>
+
         </div>
     </main>
 </body>
 </html>
- 

@@ -34,3 +34,4 @@ def explore_artists_organizers():
         filters=filters,
         genres=dbdata_genre.get_genres()
     )
+    
