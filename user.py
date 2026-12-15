@@ -34,7 +34,7 @@ def get_login_redirect(userid):
     if profile_type == "artist":
         redirect = "artist.artist_dashboard"  # Route liegt im Blueprint "artist"
     elif profile_type == "organizer":
-        redirect = "event.create_event" # temp WIP
+        redirect = "organizer.organizer_dashboard"  # Route liegt im Blueprint "organizer"
     
     return url_for(redirect)
 

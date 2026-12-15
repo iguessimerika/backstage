@@ -31,7 +31,7 @@ def save_event(form_data, organizer_id):
     end_date = f"{event_end_date} {event_end}" if multi_day else f"{event_date} {event_end}"
     
     event_data = {
-        "name": form_data.get("event-name"),
+        "name": form_data.get("event-name", "").strip(),
         "organizer_id": organizer_id,
         "begin_date": begin_date,
         "end_date": end_date,
@@ -42,9 +42,10 @@ def save_event(form_data, organizer_id):
     event_id = dbdata_event.create_event(event_data)
     
     # insert genres
-    print(f"Selected genres: {request.form.getlist('genres')}")
     genre_ids = [int(g) for g in request.form.getlist("genres")]
     save_event_genres(event_id, genre_ids)
+    
+    return event_id  # Return the event_id for redirecting to the event detail page
     
 
 def save_event_genres(event_id, genre_ids):
@@ -52,3 +53,18 @@ def save_event_genres(event_id, genre_ids):
 
 def get_event_details(event_id, current_user_id=None):
     return dbdata_event.get_event_details(event_id, current_user_id)
+
+def validate_event(form_data):
+    errors = {}
+    name = form_data.get("event-name", "").strip()
+
+    if not name:
+        errors["name"] = "Bitte gib einen Namen ein."
+    elif dbdata_event.event_name_exists(name):
+        errors["name"] = "Eine Veranstaltung mit diesem Namen gibt es bereits."
+
+    address_fields = ["address-street", "address-building-no", "address-zip", "address-city", "address-country"]
+    if not all(form_data.get(field, "").strip() for field in address_fields):
+        errors["location"] = "Bitte wähle eine Adresse aus der Liste aus."
+
+    return errors

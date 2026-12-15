@@ -1,5 +1,7 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, abort
+from database.artist import dbdata_artist
 from database.genre import dbdata_genre
+from database.organizer import dbdata_organizer
 import db
 import event
 
@@ -14,43 +16,32 @@ def create_event():
         return redirect(url_for("index"))
 
     # Only organizers can create events
-    #organizer = dbdata_organizer.get_organizer_by_userid(user_id)
-    organizer = get_organizer_id(user_id)  # add get organizer_id function when implemented
+    organizer = dbdata_organizer.get_organizer_by_userid(user_id)
+    artist_id = dbdata_artist.get_artist_by_userid(user_id)
     
     if organizer is None:
-        return redirect(url_for("profile_choice"))
+        redirect_url = redirect(url_for("profile_choice"))
+        if artist_id is not None:
+            redirect_url = redirect(url_for("artist.artist_dashboard"))
+        return redirect_url
 
+    errors = {}
     if request.method == "POST":
-        # Use the organizer from the database, never from the form
-        organizer_id = organizer["ORGANIZERID"]
-        event.save_event(request.form.to_dict(), organizer_id)
-        
-        
-        
+        form_data = request.form.to_dict()
+        errors = event.validate_event(form_data)
+
+        if not errors:
+            # Use the organizer from the database, never from the form
+            event_id = event.save_event(form_data, organizer["ORGANIZERID"])
+            return redirect(url_for("event.event_detail", event_id=event_id))
 
     return render_template(
         "create_event.html",
         organizer=organizer,
-        genres=dbdata_genre.get_genres()
+        genres=dbdata_genre.get_genres(),
+        errors=errors,
+        form=request.form
     )
-
-
-# temporary function for getting the organizer id
-def get_organizer_id(user_id):
-    connection = db.get_connection()
-    try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(
-            "SELECT ORGANIZERID, NAME FROM ORGANIZER WHERE USER_ID = %s",
-            (user_id,),
-        )
-        return cursor.fetchone()  # dict or None if the user has no organizer profile
-
-    finally:
-        if cursor is not None:
-            cursor.close()
-            connection.close()
-
 
 # Der URL-Converter <int:event_id> akzeptiert nur positive Ganzzahlen;
 # bei nicht-numerischen IDs (z. B. /event/abc) gibt Flask automatisch HTTP 404 zurück.

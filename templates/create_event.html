@@ -17,8 +17,7 @@
             <div class="form-header">
                 <nav aria-label="Brotkrümelnavigation">
                     <ol class="breadcrumb">
-                        {# @WIP: link to the event overview once the page exists #}
-                        <li><a href="#">Veranstaltungen</a></li>
+                        <li><a href="{{ url_for('explore.explore_events') }}">Veranstaltungen</a></li>
                         <li aria-current="page">Anlage</li>
                     </ol>
                 </nav>
@@ -32,14 +31,17 @@
 
                 <div class="field">
                     <label for="event-name">Name der Veranstaltung <span class="required">*</span></label>
-                    <input class="input" id="event-name" name="event-name" type="text" maxlength="100"
-                        placeholder="z. B. Sommerkonzert am Markt" required>
+                    <input class="input" id="event-name" name="event-name" type="text" maxlength="2000"
+                        placeholder="z. B. Sommerkonzert am Markt" required value="{{ form.get('event-name', '') }}" {%
+                        if errors.name %}aria-invalid="true" aria-describedby="event-name-error" {% endif %}>
+                    {% if errors.name %}
+                    <small class="error-text" id="event-name-error">{{ errors.name }}</small>
+                    {% endif %}
                 </div>
 
                 <div class="field">
                     <label for="organizer">Veranstalter</label>
                     {# Display only – on save, the route looks up the organizer itself via the session userid #}
-                    {# @WIP: route must pass organizer (organizer profile of the logged-in user) #}
                     <input class="input" id="organizer" type="text"
                         value="{{ organizer.NAME if organizer else 'Kein Veranstalterprofil gefunden' }}" disabled>
                 </div>
@@ -47,17 +49,20 @@
                 <div class="form-row date-row is-single-day" id="date-row">
                     <div class="field">
                         <label for="event-date">Datum <span class="required">*</span></label>
-                        <input class="input" id="event-date" name="event-date" type="date" required>
+                        <input class="input" id="event-date" name="event-date" type="date"
+                            value="{{ form.get('event-date', '') }}" required>
                     </div>
                     {# Only shown (and sent) when the event spans several days #}
                     <div class="field" id="end-date-field" hidden>
                         <label for="event-end-date">Enddatum <span class="required">*</span></label>
-                        <input class="input" id="event-end-date" name="event-end-date" type="date" disabled>
+                        <input class="input" id="event-end-date" name="event-end-date" type="date"
+                            value="{{ form.get('event-end-date', '') }}" disabled>
                     </div>
                 </div>
 
                 <label class="switch">
-                    <input type="checkbox" id="event-multi-day" name="event-multi-day" value="1">
+                    <input type="checkbox" id="event-multi-day" name="event-multi-day" value="1" {% if
+                        form.get('event-multi-day') %}checked{% endif %}>
                     <span class="switch-track" aria-hidden="true"></span>
                     Veranstaltung geht über mehrere Tage
                 </label>
@@ -65,12 +70,13 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="event-start">Beginn <span class="required">*</span></label>
-                        <input class="input" id="event-start" name="event-start" type="time" required>
+                        <input class="input" id="event-start" name="event-start" type="time"
+                            value="{{ form.get('event-start', '') }}" required>
                     </div>
                     <div class="field">
                         <label for="event-end">Ende <span class="required">*</span></label>
-                        <input class="input" id="event-end" name="event-end" type="time" required
-                            aria-describedby="end-hint">
+                        <input class="input" id="event-end" name="event-end" type="time"
+                            value="{{ form.get('event-end', '') }}" required aria-describedby="end-hint">
                         <small id="end-hint" class="help-text" hidden></small>
                     </div>
                 </div>
@@ -87,7 +93,8 @@
                             #}
                             {% for genre in genres | sort(attribute='VALUE') %}
                             <li class="suggest-option" id="genre-option-{{ genre.GENREID }}" role="option"
-                                data-value="{{ genre.GENREID }}">{{ genre.VALUE }}</li>
+                                data-value="{{ genre.GENREID }}" {% if genre.GENREID|string in form.getlist('genres')
+                                %}data-preselected="true" {% endif %}>{{ genre.VALUE }}</li>
                             {% endfor %}
                             <li class="suggest-empty" id="genre-empty" hidden>Kein passendes Genre gefunden</li>
                         </ul>
@@ -99,34 +106,44 @@
                 <div class="field">
                     <label for="event-description">Beschreibung</label>
                     <textarea class="textarea" id="event-description" name="event-description" maxlength="2000"
-                        placeholder="Details zur Veranstaltung, z. B. Programmablauf, Künstlerinfos, wichtige Hinweise für Besucher …"></textarea>
+                        placeholder="Details zur Veranstaltung, z. B. Programmablauf, Künstlerinfos, wichtige Hinweise für Besucher …">{{ form.get('event-description', '') }}</textarea>
                 </div>
 
                 <div class="field">
-                    <label for="event-location">Standort</label>
+                    <label for="event-location">Standort <span class="required">*</span></label>
                     <div class="input-icon" id="address-picker">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
                             <circle cx="12" cy="9.5" r="2.5" />
                         </svg>
-                        <input class="input" id="event-location" type="text" maxlength="150" autocomplete="off"
+                        <input class="input" id="event-location" name="event-location" type="text" required
+                            value="{{ form.get('event-location', '') }}" maxlength="150" autocomplete="off"
                             placeholder="z. B. Äußere Bayreuther Str. 8, 90491 Nürnberg" role="combobox"
                             aria-expanded="false" aria-controls="address-options" aria-autocomplete="list"
-                            aria-describedby="address-hint">
-                        <ul class="suggest-list" id="address-options" role="listbox" aria-label="Adressvorschläge" hidden></ul>
+                            aria-describedby="address-hint{% if errors.location %} address-error{% endif %}" {% if
+                            errors.location %}aria-invalid="true" {% endif %}>
+                        <ul class="suggest-list" id="address-options" role="listbox" aria-label="Adressvorschläge"
+                            hidden></ul>
                     </div>
                     {# Filled by the address picker in script.js – matches the columns of table ADDRESS #}
-                    <input type="hidden" id="address-street" name="address-street">
-                    <input type="hidden" id="address-building-no" name="address-building-no">
-                    <input type="hidden" id="address-zip" name="address-zip">
-                    <input type="hidden" id="address-city" name="address-city">
-                    <input type="hidden" id="address-country" name="address-country">
-                    <small id="address-hint" class="help-text">Tippe Straße und Hausnummer und wähle die Adresse aus der Liste.</small>
+                    <input type="hidden" id="address-street" name="address-street"
+                        value="{{ form.get('address-street', '') }}">
+                    <input type="hidden" id="address-building-no" name="address-building-no"
+                        value="{{ form.get('address-building-no', '') }}">
+                    <input type="hidden" id="address-zip" name="address-zip" value="{{ form.get('address-zip', '') }}">
+                    <input type="hidden" id="address-city" name="address-city"
+                        value="{{ form.get('address-city', '') }}">
+                    <input type="hidden" id="address-country" name="address-country"
+                        value="{{ form.get('address-country', '') }}">
+                    <small id="address-hint" class="help-text">Tippe Straße und Hausnummer und wähle die Adresse aus der
+                        Liste.</small>
+                    {% if errors.location %}
+                    <small class="error-text" id="address-error">{{ errors.location }}</small>
+                    {% endif %}
                 </div>
 
                 <div class="form-actions form-actions-end">
-                    {# @WIP: cancel should lead to the event overview once the page exists #}
-                    <a class="btn btn-secondary" href="{{ url_for('explore.explore') }}">Abbrechen</a>
+                    <a class="btn btn-secondary" href="{{ url_for('explore.explore_events') }}">Abbrechen</a>
                     <button class="btn" type="submit">Speichern</button>
                 </div>
             </form>
