@@ -87,7 +87,7 @@ function initGenrePicker() {
         search.removeAttribute("aria-activedescendant");
     }
 
-    function selectOption(option) {
+    function selectOption(option, focusSearch = true) {
         option.dataset.selected = "true";
 
         const tag = document.createElement("span");
@@ -115,7 +115,7 @@ function initGenrePicker() {
 
         search.value = "";
         filterOptions();
-        search.focus();
+        if (focusSearch) search.focus();
     }
 
     search.addEventListener("focus", openList);
@@ -158,6 +158,10 @@ function initGenrePicker() {
     picker.addEventListener("click", event => {
         if (!event.target.closest("button, .suggest-list")) search.focus();
     });
+
+    // Restore the genres from the last submit after a validation error
+    options.filter(option => option.dataset.preselected === "true")
+        .forEach(option => selectOption(option, false));
 }
 
 initGenrePicker();

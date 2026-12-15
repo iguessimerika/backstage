@@ -16,7 +16,7 @@ def create_event_table():
                 ORGANIZER_ID INT NOT NULL, 
                 BEGIN_DATE DATETIME NOT NULL,
                 END_DATE DATETIME NOT NULL, 
-                DESCRIPTION VARCHAR(50) NOT NULL,
+                DESCRIPTION VARCHAR(2000) NOT NULL,
                 ADDRESS_ID INT NOT NULL,
                 STATUS INT NOT NULL DEFAULT 0,
                 PRIMARY KEY (EVENTID),

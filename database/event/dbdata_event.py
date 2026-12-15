@@ -190,3 +190,19 @@ def get_event_details(event_id, current_user_id=None):
             cursor.close()
         if connection is not None:
             connection.close()
+        
+def event_name_exists(name):
+    connection = db.get_connection()
+    cursor = None
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT 1 FROM EVENT WHERE NAME = %s LIMIT 1",
+            (name,),
+        )
+        return cursor.fetchone() is not None
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
