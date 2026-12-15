@@ -35,3 +35,19 @@ def explore_artists_organizers():
         genres=dbdata_genre.get_genres()
     )
     
+@explore_bp.route("/explore/events")
+def explore_events():
+    search = request.args.get("search")
+    location = request.args.get("location")
+    genre_id = request.args.get("genre_id", type=int)
+
+    events = dbdata_event.get_events(search=search, location=location, genre_id=genre_id)
+    locations = dbdata_address.get_locations()
+    genres = dbdata_genre.get_genres()
+    print(events)
+    return render_template(
+        "explore_events.html",
+        events=events,
+        locations=locations,
+        genres=genres
+    )

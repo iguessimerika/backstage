@@ -312,10 +312,8 @@
                     <!-- Open event -->
                     <div class="discover-profile-action">
 
-                        {# @WIP: link to the event detail page once the route exists,
-                           e.g. url_for('event.show_event', event_id=event.ID) #}
                         <a class="discover-profile-button"
-                           href="#"
+                           href="{{ url_for('event.event_detail', event_id=event.ID) }}"
                            data-event-id="{{ event.ID }}">
                             Öffnen <span aria-hidden="true">→</span>
                         </a>
